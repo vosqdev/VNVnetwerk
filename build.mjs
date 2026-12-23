@@ -454,9 +454,9 @@ page(
         <div>
           <p class="eyebrow">ONTMOET VAKGENOTEN</p>
           <h2>Een breed vastgoednetwerk</h2>
-          <p>VNV zoekt een gezonde mix tussen disciplines, van ontwerp tot beheer. Bekijk het actuele overzicht op de oorspronkelijke website.</p>
+          <p>VNV zoekt een gezonde mix tussen disciplines, van ontwerp tot beheer.</p>
           <ul class="tags">${disciplines.map((x) => `<li>${x}</li>`).join('')}</ul>
-          ${btn('Bekijk de huidige deelnemers', `${origin}/deelnemers.html`)}
+          ${btn('Lid worden', 'contact.html#lid-worden')}
         </div>
         <div class="photo art">${img('/assets/aistudio/photo-2024-05-29-21-58-06_orig_ff7bdd40.jpg', 'Groepsfoto van deelnemers van Vastgoed Netwerk Veluwe op locatie')}</div>
       </div>
