@@ -551,7 +551,7 @@ page(
         <article class="policy glass" id="kennismaken">
           <p class="eyebrow">KENNISMAKINGSFORMULIER</p>
           <h2>Kom eerst kennismaken</h2>
-          <p>Werk je in vastgoed op de Noordwest-Veluwe en wil je de sfeer proeven tijdens een bijeenkomst of in gesprek gaan met het bestuur? Laat je gegevens achter.</p>
+          <p>Werk je in vastgoed op de Noordwest-Veluwe en wil je de sfeer proeven tijdens een bijeenkomst of een vraag aan het bestuur? Laat je gegevens achter.</p>
           <form id="kennismaking-form" class="intro-form" name="kennismaking" method="POST" data-netlify="true" netlify-honeypot="website" novalidate>
             <input type="hidden" name="form-name" value="kennismaking">
             <div class="field-row">
@@ -594,8 +594,8 @@ page(
                 <span>Een keer als introducé aansluiten bij een bijeenkomst</span>
               </label>
               <label class="choice-item">
-                <input type="radio" name="type" value="Kennismakingsgesprek met het bestuur">
-                <span>Vrijblijvend kennismaken met het bestuur</span>
+                <input type="radio" name="type" value="Een vraag aan het bestuur over / voor de VNV">
+                <span>Een vraag aan het bestuur over / voor de VNV</span>
               </label>
               <label class="choice-item">
                 <input type="radio" name="type" value="Vraag over het lidmaatschap">

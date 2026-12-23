@@ -21,7 +21,7 @@ const ALLOWED_DISCIPLINES = new Set([
 
 const ALLOWED_TYPES = new Set([
   'Introducé bij een bijeenkomst',
-  'Kennismakingsgesprek met het bestuur',
+  'Een vraag aan het bestuur over / voor de VNV',
   'Vraag over het lidmaatschap',
 ]);
 
