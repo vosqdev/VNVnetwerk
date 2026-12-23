@@ -144,18 +144,48 @@
       submitBtn.textContent = 'Bezig met versturen...';
 
       try {
+        let result = null;
         const response = await fetch('/api/kennismaking', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
 
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || !result.ok) {
-          showError(
-            result.error || 'Het versturen is niet gelukt. Controleer je invoer en probeer het opnieuw.'
-          );
-          return;
+        const contentType = response.headers.get('content-type') || '';
+        if (
+          response.status === 404 ||
+          response.status === 405 ||
+          !contentType.includes('application/json')
+        ) {
+          const encoded = new URLSearchParams({
+            'form-name': 'kennismaking',
+            ...payload,
+          }).toString();
+          const netlifyResponse = await fetch('/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: encoded,
+          });
+          if (!netlifyResponse.ok) {
+            showError(
+              'Het versturen is niet gelukt. Probeer het later nog eens of neem contact op via e-mail.'
+            );
+            return;
+          }
+          result = {
+            ok: true,
+            naam: payload.naam,
+            organisatie: payload.organisatie,
+            type: payload.type,
+          };
+        } else {
+          result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.ok) {
+            showError(
+              result.error || 'Het versturen is niet gelukt. Controleer je invoer en probeer het opnieuw.'
+            );
+            return;
+          }
         }
 
         const textEl = document.getElementById('bevestiging-tekst');

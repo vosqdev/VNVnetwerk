@@ -205,6 +205,7 @@ function optimizeDistImages() {
   const targets = [
     ['logo_VOVON_development_zwart_groot_ccfb5153.png', ['-resize', '480x240>', '-strip']],
     ['brandt-bedrijfsmakelaars-logo-1_1_orig_ae666641.png', ['-resize', '480x240>', '-strip']],
+    ['Ventus-Advies_aa6bc5b1.jpg', ['-resize', '480x240>', '-strip', '-quality', '86']],
     ['Gemini_Generated_Image_02e006a7_4e79a76d.png', ['-resize', '720x720>', '-strip']],
     ['Scherm_afbeelding_2026-12-23_om_12.16.00_9313997f.png', ['-resize', '1440x1080>', '-strip', 'PNG8:']],
     ['Scherm_afbeelding_2026-12-23_om_13.43.20_7df029fc.png', ['-resize', '1280x720>', '-strip', 'PNG8:']],
@@ -213,7 +214,8 @@ function optimizeDistImages() {
   for (const [file, args] of targets) {
     const filePath = join(DIST, 'assets', 'aistudio', file);
     if (!existsSync(filePath)) continue;
-    const tmpPath = `${filePath}.tmp.png`;
+    const ext = file.endsWith('.jpg') ? '.jpg' : '.png';
+    const tmpPath = `${filePath}.tmp${ext}`;
     const formatPrefix = args[args.length - 1]?.endsWith(':') ? args.pop() : '';
     try {
       execFileSync('convert', [filePath, ...args, `${formatPrefix}${tmpPath}`], { stdio: 'ignore' });
@@ -396,24 +398,31 @@ const memberLogos = [
   ['/assets/aistudio/logo-de-bunte_1_orig_58e0e0fe.png', 'De Bunte Vastgoed'],
   ['/assets/aistudio/delta-wonen_1_orig_97598b37.png', 'deltaWonen'],
   ['/assets/aistudio/duravermeer-logo_a66a1010.png', 'Dura Vermeer'],
+  ['/assets/aistudio/logo_fier_architecten_a55ba7ee.jpeg', 'Fier Architecten', '', 'logo-tile-black'],
+  ['/assets/aistudio/hage_makelaars_99365f7f.png', 'Hage Makelaars'],
   ['/assets/aistudio/heideborgh-ontwikkeling_1_orig_58afdf22.png', 'Heideborgh Vastgoed & Ontwikkeling'],
   ['/assets/aistudio/heijligers-ontwikkeling_1_orig_88f05ef0.jpg', 'Heilijgers'],
+  ['/assets/aistudio/huls_architecten_9376f8d4.png', 'Huls Architecten'],
   ['/assets/aistudio/ijssellandontwikkeling_1_orig_2dd69bd5.png', 'IJsselland Ontwikkeling'],
   ['/assets/aistudio/immer-ontwikkeling_1_orig_f763e734.jpeg', 'Immer Ontwikkeling'],
   ['/assets/aistudio/kok-heijkamp_1_orig_af42da6b.jpeg', 'Kok & Heijkamp Makelaars'],
+  ['/assets/aistudio/koraalvastgoed_logo_5d22a82c.jpeg', 'Koraal Vastgoed', 'logo-zoom-sm'],
   ['/assets/aistudio/loostad_4fa3f2b0.jpeg', 'Loostad Vastgoedontwikkeling'],
   ['/assets/aistudio/makelaarschap-orij_1_orig_58fd9c2a.png', 'Makelaarschap Orij'],
   ['/assets/aistudio/mateboer-ontwikkeling_1_orig_ee4ce1d3.png', 'Mateboer Projectontwikkeling'],
   ['/assets/aistudio/mnm-makelaars_1_orig_ade7d5eb.png', 'Midden Nederland Makelaars'],
   ['/assets/aistudio/nom-nunspeet_1_orig_59fe3833.png', 'N.O.M. BV Nunspeet'],
   ['/assets/aistudio/omnia-wonen_1_orig_538d3b2d.png', 'Omnia Wonen'],
+  ['/assets/aistudio/phb_deventer_8fa45327.png', 'PHB Deventer'],
   ['/assets/aistudio/pleiter-makelaars_1_orig_db27ed2f.jpeg', 'Pleiter Makelaars & Taxateurs'],
   ['/assets/aistudio/randmeer-makelaars_1_orig_8f83f981.jpg', 'Randmeer Makelaars'],
   ['/assets/aistudio/salverda-bouw_1_orig_08aaab8c.png', 'Salverda Bouw'],
+  ['/assets/aistudio/Schutte-logo-wit_43f6cdb0.png', 'Schutte Bouw & Ontwikkeling', '', 'logo-tile-dark'],
   ['/assets/aistudio/uwoon_1_orig_7f50cde3.png', 'Uwoon'],
   ['/assets/aistudio/vanbokhorst-logo-zwart-uitsparing_orig_9e55a549.png', 'Van Bokhorst Architecten + Ingenieurs'],
   ['/assets/aistudio/logo-vandekolk-10-344x143_1_orig_faf2c573.png', 'Van de Kolk'],
   ['/assets/aistudio/van-wijnen_1_orig_d6242a62.png', 'Van Wijnen', 'logo-zoom'],
+  ['/assets/aistudio/Ventus-Advies_aa6bc5b1.jpg', 'Ventus Advies'],
   ['/assets/aistudio/logo-vestaalvastgoed-web_1_orig_65b9a380.jpg', 'Vestaal Vastgoed'],
   ['/assets/aistudio/vinke-architecten_1_orig_64aad21f.jpg', 'Vinke Architecten'],
   ['/assets/aistudio/logo_VOVON_development_zwart_groot_ccfb5153.png', 'VOVON Development'],
@@ -421,9 +430,10 @@ const memberLogos = [
 
 function renderLogoGroup(hidden = false) {
   const items = memberLogos
-    .map(([src, name, extraClass]) => {
-      const cls = extraClass ? ` class="${escapeHtml(extraClass)}"` : '';
-      return `<div class="logo-tile" title="${escapeHtml(name)}"><img src="${escapeHtml(src)}" alt="${hidden ? '' : escapeHtml(name)}"${cls} loading="eager" decoding="async" /></div>`;
+    .map(([src, name, imgClass, tileClass]) => {
+      const cls = imgClass ? ` class="${escapeHtml(imgClass)}"` : '';
+      const tileCls = tileClass ? `logo-tile ${escapeHtml(tileClass)}` : 'logo-tile';
+      return `<div class="${tileCls}" title="${escapeHtml(name)}"><img src="${escapeHtml(src)}" alt="${hidden ? '' : escapeHtml(name)}"${cls} loading="eager" decoding="async" /></div>`;
     })
     .join('');
   return `<div class="logo-group"${hidden ? ' aria-hidden="true"' : ''}>${items}</div>`;
@@ -543,7 +553,8 @@ page(
           <p class="eyebrow">KENNISMAKINGSFORMULIER</p>
           <h2>Kom eerst kennismaken</h2>
           <p>Werk je in vastgoed op de Noordwest-Veluwe en wil je de sfeer proeven tijdens een bijeenkomst of in gesprek gaan met het bestuur? Laat je gegevens achter.</p>
-          <form id="kennismaking-form" class="intro-form" novalidate>
+          <form id="kennismaking-form" class="intro-form" name="kennismaking" method="POST" data-netlify="true" netlify-honeypot="website" novalidate>
+            <input type="hidden" name="form-name" value="kennismaking">
             <div class="field-row">
               <div class="field">
                 <label for="km-naam">Naam <span aria-hidden="true">*</span></label>
