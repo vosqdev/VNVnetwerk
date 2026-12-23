@@ -178,6 +178,20 @@ app.get('/index.html', (_req, res) => {
 });
 
 app.use(
+  '/assets',
+  express.static(join(DIST, 'assets'), {
+    maxAge: '7d',
+  })
+);
+
+app.use(
+  '/media',
+  express.static(join(DIST, 'media'), {
+    maxAge: '7d',
+  })
+);
+
+app.use(
   express.static(DIST, {
     extensions: ['html'],
     index: 'index.html',

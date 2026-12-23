@@ -1,4 +1,5 @@
-import { mkdirSync, copyFileSync, readdirSync, statSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, copyFileSync, readdirSync, statSync, writeFileSync, readFileSync, existsSync, renameSync, unlinkSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -200,8 +201,34 @@ function buildFavicon() {
   writeFileSync(join(DIST, 'favicon.svg'), svg, 'utf-8');
 }
 
+function optimizeDistImages() {
+  const targets = [
+    ['logo_VOVON_development_zwart_groot_ccfb5153.png', ['-resize', '480x240>', '-strip']],
+    ['brandt-bedrijfsmakelaars-logo-1_1_orig_ae666641.png', ['-resize', '480x240>', '-strip']],
+    ['Gemini_Generated_Image_02e006a7_4e79a76d.png', ['-resize', '720x720>', '-strip']],
+    ['Scherm_afbeelding_2026-12-23_om_12.16.00_9313997f.png', ['-resize', '1440x1080>', '-strip', 'PNG8:']],
+    ['Scherm_afbeelding_2026-12-23_om_13.43.20_7df029fc.png', ['-resize', '1280x720>', '-strip', 'PNG8:']],
+  ];
+
+  for (const [file, args] of targets) {
+    const filePath = join(DIST, 'assets', 'aistudio', file);
+    if (!existsSync(filePath)) continue;
+    const tmpPath = `${filePath}.tmp.png`;
+    const formatPrefix = args[args.length - 1]?.endsWith(':') ? args.pop() : '';
+    try {
+      execFileSync('convert', [filePath, ...args, `${formatPrefix}${tmpPath}`], { stdio: 'ignore' });
+      if (existsSync(tmpPath)) {
+        renameSync(tmpPath, filePath);
+      }
+    } catch {
+      if (existsSync(tmpPath)) unlinkSync(tmpPath);
+    }
+  }
+}
+
 mkdirSync(DIST, { recursive: true });
 copyDir(PUBLIC, DIST);
+optimizeDistImages();
 buildFavicon();
 
 page(
@@ -396,7 +423,7 @@ function renderLogoGroup(hidden = false) {
   const items = memberLogos
     .map(([src, name, extraClass]) => {
       const cls = extraClass ? ` class="${escapeHtml(extraClass)}"` : '';
-      return `<div class="logo-tile" title="${escapeHtml(name)}"><img src="${escapeHtml(src)}" alt="${hidden ? '' : escapeHtml(name)}"${cls} loading="lazy" decoding="async" /></div>`;
+      return `<div class="logo-tile" title="${escapeHtml(name)}"><img src="${escapeHtml(src)}" alt="${hidden ? '' : escapeHtml(name)}"${cls} loading="eager" decoding="async" /></div>`;
     })
     .join('');
   return `<div class="logo-group"${hidden ? ' aria-hidden="true"' : ''}>${items}</div>`;
@@ -427,22 +454,25 @@ page(
     </section>
     <section class="section stats-section" aria-label="Kerncijfers Vastgoed Netwerk Veluwe">
       <div class="shell stats-card glass-dark">
-        <p class="stats-title">VASTGOED NETWERK VELUWE</p>
+        <div class="stats-head">
+          <p class="eyebrow">VASTGOED NETWERK VELUWE</p>
+          <h2>Het netwerk in cijfers</h2>
+        </div>
         <div class="stats-grid">
           <div class="stat-item">
-            <p class="stat-kicker">Onze leden actief in</p>
+            <p class="stat-kicker">Onze leden zijn actief in</p>
             <strong class="stat-value" data-count-from="0" data-count-to="9" data-count-duration="1100">9</strong>
-            <p class="stat-label">VELUWSE GEMEENTEN</p>
+            <p class="stat-label">Veluwse gemeenten</p>
           </div>
           <div class="stat-item">
             <p class="stat-kicker">Onze leden zijn actief bij</p>
             <strong class="stat-value" data-count-from="0" data-count-to="51" data-count-duration="1400">51</strong>
-            <p class="stat-label">BEDRIJVEN</p>
+            <p class="stat-label">Bedrijven</p>
           </div>
           <div class="stat-item">
             <p class="stat-kicker">Ons netwerk is sinds</p>
             <strong class="stat-value" data-count-from="2000" data-count-to="2024" data-count-duration="1250">2024</strong>
-            <p class="stat-label">ACTIEF OP DE VELUWE</p>
+            <p class="stat-label">Actief op de Veluwe</p>
           </div>
         </div>
       </div>
