@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" fill="none">
+  <rect width="320" height="400" fill="#152E24"/>
+  <circle cx="250" cy="110" r="100" fill="#D1A666" fill-opacity="0.12"/>
+  <path d="M0 295C95 320 205 270 320 295V400H0V295Z" fill="#0E1F18"/>
+  <circle cx="160" cy="180" r="64" stroke="#D1A666" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="160" y="196" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="44" font-weight="700" letter-spacing="3" fill="#F7F5F0">CS</text>
+  <text x="160" y="346" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="2.4" fill="#D1A666">PENNINGMEESTER</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" fill="none">
+  <rect width="720" height="520" fill="#F4F1EA"/>
+  <!-- Veluwemeer water contour -->
+  <path d="M0 140C72 135 130 112 195 78C250 50 310 34 395 22C460 12 520 6 595 0H0V140Z" fill="#DCE7EA"/>
+  <path d="M0 140C72 135 130 112 195 78C250 50 310 34 395 22C460 12 520 6 595 0" stroke="#9CB7C0" stroke-width="2"/>
+  <!-- Veluwe forest & heath topographic bands -->
+  <path d="M90 520C140 430 220 355 340 315C460 275 565 250 720 265V520H90Z" fill="#E3EAE4"/>
+  <path d="M195 520C250 450 330 390 435 360C540 330 625 322 720 338V520H195Z" fill="#D3E0D6"/>
+  <!-- Highlighted Noordwest-Veluwe region -->
+  <path d="M74 364C92 276 164 186 276 116C362 66 470 56 564 84C618 100 644 148 622 204C596 272 512 332 414 370C308 411 168 416 98 396C76 390 70 378 74 364Z" fill="#1D3D30" fill-opacity="0.12" stroke="#1D3D30" stroke-width="2.5" stroke-dasharray="7 6"/>
+  <!-- A28 corridor curve -->
+  <path d="M52 396C146 318 242 238 348 175C442 123 538 88 658 64" stroke="#B6894B" stroke-width="3" stroke-linecap="round"/>
+  <!-- Regional municipalities -->
+  <g font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="15" font-weight="700" fill="#142B22">
+    <circle cx="215" cy="245" r="7" fill="#142B22"/><circle cx="215" cy="245" r="13" stroke="#B6894B" stroke-width="2"/>
+    <text x="234" y="250">Harderwijk</text>
+
+    <circle cx="178" cy="294" r="5.5" fill="#1D3D30"/>
+    <text x="194" y="299">Ermelo</text>
+
+    <circle cx="146" cy="336" r="5.5" fill="#1D3D30"/>
+    <text x="162" y="341">Putten</text>
+
+    <circle cx="94" cy="374" r="5.5" fill="#1D3D30"/>
+    <text x="110" y="379">Nijkerk</text>
+
+    <circle cx="332" cy="184" r="6" fill="#142B22"/>
+    <text x="348" y="189">Nunspeet</text>
+
+    <circle cx="436" cy="126" r="5.5" fill="#1D3D30"/>
+    <text x="452" y="131">Elburg</text>
+
+    <circle cx="514" cy="116" r="5.5" fill="#1D3D30"/>
+    <text x="530" y="121">Oldebroek</text>
+
+    <circle cx="602" cy="95" r="5.5" fill="#1D3D30"/>
+    <text x="562" y="80">Hattem</text>
+  </g>
+  <!-- Water & region labels -->
+  <text x="48" y="64" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="2" fill="#5D7D88">VELUWEMEER</text>
+  <text x="465" y="458" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="2.4" fill="#3A5B4B">DE VELUWE</text>
+  <!-- Legend card -->
+  <rect x="34" y="424" width="248" height="62" rx="12" fill="#FFFFFF" fill-opacity="0.9" stroke="#142B22" stroke-opacity="0.12"/>
+  <text x="52" y="450" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6" fill="#B6894B">HET NETWERK VNV</text>
+  <text x="52" y="471" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="600" fill="#142B22">Noordwest-Veluwe &amp; A28-corridor</text>
+</svg>
