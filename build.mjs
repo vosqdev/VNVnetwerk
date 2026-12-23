@@ -8,6 +8,14 @@ const DIST = join(__dirname, 'dist');
 const PUBLIC = join(__dirname, 'public');
 
 const origin = 'https://www.netwerkveluwe.nl';
+const siteUrl = (
+  process.env.SITE_URL ||
+  process.env.URL ||
+  process.env.APP_URL ||
+  origin
+).replace(/\/+$/, '');
+const ogImageUrl = `${siteUrl}/og-preview.jpg`;
+const ogImageAlt = 'Vastgoed Netwerk Veluwe — De vastgoedclub van de Noordwest-Veluwe';
 const joinUrl = 'https://form.jotform.com/242741981378366';
 const calUrl =
   'https://calendar.google.com/calendar/embed?height=600&wkst=1&ctz=Europe%2FAmsterdam&showPrint=0&src=dmFzdGdvZWRuZXR3ZXJrdmVsdXdlQGdtYWlsLmNvbQ&src=bmwuZHV0Y2gjaG9saWRheUBncm91cC52LmNhbGVuZGFyLmdvb2dsZS5jb20&color=%23039BE5&color=%230B8043';
@@ -48,6 +56,61 @@ function page(file, title, desc, main) {
     file === 'index.html'
       ? `Vastgoed Netwerk Veluwe — ${title}`
       : `${title} — Vastgoed Netwerk Veluwe`;
+  const pagePath = file === 'index.html' ? '/' : `/${file}`;
+  const canonicalUrl = `${siteUrl}${pagePath}`;
+  const structuredData = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${siteUrl}/#organization`,
+        name: 'Vereniging Vastgoed Netwerk Veluwe',
+        alternateName: 'VNV',
+        url: `${siteUrl}/`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${siteUrl}/assets/aistudio/logo-vnv-3_84144dd7.png`,
+        },
+        email: 'vastgoednetwerkveluwe@gmail.com',
+        foundingDate: '2024',
+        areaServed: [
+          'Ermelo',
+          'Harderwijk',
+          'Putten',
+          'Nijkerk',
+          'Nunspeet',
+          'Elburg',
+          'Oldebroek',
+          'Hattem',
+          'Heerde',
+        ],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+        url: `${siteUrl}/`,
+        name: 'Vastgoed Netwerk Veluwe',
+        inLanguage: 'nl-NL',
+        publisher: { '@id': `${siteUrl}/#organization` },
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: fullTitle,
+        description: desc,
+        inLanguage: 'nl-NL',
+        isPartOf: { '@id': `${siteUrl}/#website` },
+        primaryImageOfPage: {
+          '@type': 'ImageObject',
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+        },
+      },
+    ],
+  }).replaceAll('<', '\\u003c');
+
   const links = nav
     .map(([href, label]) => {
       const isCurrent = (href === '/' && file === 'index.html') || href === file;
@@ -60,12 +123,28 @@ function page(file, title, desc, main) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
+  <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#142b22">
+  <title>${escapeHtml(fullTitle)}</title>
   <meta name="description" content="${escapeHtml(desc)}">
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:site_name" content="Vastgoed Netwerk Veluwe">
+  <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
   <meta property="og:title" content="${escapeHtml(fullTitle)}">
   <meta property="og:description" content="${escapeHtml(desc)}">
-  <title>${escapeHtml(fullTitle)}</title>
+  <meta property="og:image" content="${escapeHtml(ogImageUrl)}">
+  <meta property="og:image:secure_url" content="${escapeHtml(ogImageUrl)}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(fullTitle)}">
+  <meta name="twitter:description" content="${escapeHtml(desc)}">
+  <meta name="twitter:image" content="${escapeHtml(ogImageUrl)}">
+  <meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/aistudio/logo-vnv-3_84144dd7.png" type="image/png" sizes="258x275">
   <link rel="apple-touch-icon" href="/assets/aistudio/logo-vnv-3_84144dd7.png">
@@ -73,6 +152,7 @@ function page(file, title, desc, main) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">${structuredData}</script>
   <script defer src="/menu.js"></script>
 </head>
 <body>
@@ -235,7 +315,7 @@ buildFavicon();
 page(
   'index.html',
   'Vastgoedclub Noordwest-Veluwe',
-  'Ontmoet vastgoedprofessionals en ontdek de activiteiten van Vastgoed Netwerk Veluwe.',
+  'Vastgoed Netwerk Veluwe is dé vastgoedclub van de Noordwest-Veluwe. Ontmoet vakgenoten uit 9 gemeenten en 51 bedrijven tijdens bijeenkomsten en projectbezoeken.',
   `
   <section class="hero">
     <div class="shell hero-grid">
@@ -303,7 +383,7 @@ const members = board
 page(
   'over-vnv.html',
   'Over VNV',
-  'Maak kennis met het netwerk, het werkgebied en het bestuur.',
+  'Maak kennis met Vereniging Vastgoed Netwerk Veluwe, het werkgebied in 9 Veluwse gemeenten, het bestuur en de criteria voor lidmaatschap.',
   intro(
     'OVER VNV',
     'Een netwerk dat je ook buiten de vergadertafel ontmoet.',
@@ -350,7 +430,7 @@ page(
 page(
   'activiteiten.html',
   'Activiteiten',
-  'Bekijk de actuele agenda en ontdek de soorten bijeenkomsten.',
+  'Bekijk de actuele VNV-agenda met bedrijfsbezoeken, projectbezoeken en netwerkbijeenkomsten voor vastgoedprofessionals op de Noordwest-Veluwe.',
   intro(
     'ACTIVITEITEN',
     'Ontmoet elkaar op locatie.',
@@ -441,7 +521,7 @@ function renderLogoGroup(hidden = false) {
 page(
   'deelnemers.html',
   'Deelnemers',
-  'Ontdek voor wie VNV er is en bekijk de voorwaarden voor lidmaatschap.',
+  'Ontdek de 51 bedrijven en vakgebieden binnen Vastgoed Netwerk Veluwe, bekijk aangesloten organisaties en lees de huisregels en lidmaatschapsvoorwaarden.',
   intro(
     'DEELNEMERS',
     'Verschillende vakgebieden. Eén regio.',
@@ -539,7 +619,7 @@ const introDisciplineOptions = [...disciplines, 'Anders']
 page(
   'contact.html',
   'Contact',
-  'Meld je aan voor een kennismaking of lidmaatschap bij Vastgoed Netwerk Veluwe.',
+  'Wil je kennismaken, als introducé een bijeenkomst bijwonen, een vraag stellen aan het bestuur of lid worden van Vastgoed Netwerk Veluwe? Neem contact op.',
   intro(
     'CONTACT',
     'Laten we kennismaken.',
@@ -650,4 +730,32 @@ page(
     </section>`
 );
 
-console.log('Built 5 pages into dist/');
+const lastmod = new Date().toISOString().slice(0, 10);
+const sitemapPages = [
+  ['/', '1.0'],
+  ['/over-vnv.html', '0.9'],
+  ['/activiteiten.html', '0.9'],
+  ['/deelnemers.html', '0.9'],
+  ['/contact.html', '0.8'],
+];
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapPages
+  .map(
+    ([path, priority]) => `  <url>
+    <loc>${escapeHtml(`${siteUrl}${path}`)}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <priority>${priority}</priority>
+  </url>`
+  )
+  .join('\n')}
+</urlset>
+`;
+writeFileSync(join(DIST, 'sitemap.xml'), sitemapXml, 'utf-8');
+writeFileSync(
+  join(DIST, 'robots.txt'),
+  `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
+  'utf-8'
+);
+
+console.log('Built 5 pages, sitemap.xml and robots.txt into dist/');
