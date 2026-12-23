@@ -7,13 +7,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = join(__dirname, 'dist');
 const PUBLIC = join(__dirname, 'public');
 
-const origin = 'https://www.netwerkveluwe.nl';
-const siteUrl = (
-  process.env.SITE_URL ||
-  process.env.URL ||
-  process.env.APP_URL ||
-  origin
-).replace(/\/+$/, '');
+const origin = 'https://www.vnvnetwerk.nl';
+const siteUrl = (process.env.SITE_URL || origin).replace(/\/+$/, '');
 const ogImageUrl = `${siteUrl}/og-preview.jpg`;
 const ogImageAlt = 'Vastgoed Netwerk Veluwe — De vastgoedclub van de Noordwest-Veluwe';
 const joinUrl = 'https://form.jotform.com/242741981378366';
@@ -62,7 +57,104 @@ function img(name, alt, attrs = 'loading="lazy"') {
   return `<img src="${src}" alt="${escapeHtml(alt)}" ${attrs}>`;
 }
 
-function page(file, title, desc, main, lang = 'nl') {
+const municipalities = [
+  'Ermelo',
+  'Harderwijk',
+  'Putten',
+  'Nijkerk',
+  'Nunspeet',
+  'Elburg',
+  'Oldebroek',
+  'Hattem',
+  'Heerde',
+];
+
+const faqNl = [
+  [
+    'Wat is Vastgoed Netwerk Veluwe (VNV)?',
+    'Vereniging Vastgoed Netwerk Veluwe (VNV) is de vastgoedclub voor de Noordwest-Veluwe. Het initiatief startte in 2023 en de vereniging werd in 2024 officieel opgericht om vastgoedprofessionals uit verschillende disciplines persoonlijk met elkaar te verbinden.',
+  ],
+  [
+    'In welke gemeenten is Vastgoed Netwerk Veluwe actief?',
+    'De leden van VNV zijn actief in negen Veluwse gemeenten: Ermelo, Harderwijk, Putten, Nijkerk, Nunspeet, Elburg, Oldebroek, Hattem en Heerde.',
+  ],
+  [
+    'Welke vakgebieden en bedrijven zijn aangesloten bij VNV?',
+    'Binnen VNV zijn 51 bedrijven vertegenwoordigd uit de hele vastgoedketen: ontwikkelaars, aannemers, architecten, adviseurs, makelaars, taxateurs, beleggers, financiers, woningcorporaties, gemeenten, vastgoedbeheerders en vastgoedjuristen.',
+  ],
+  [
+    'Hoe vaak organiseert VNV bijeenkomsten?',
+    'VNV organiseert minimaal vier bijeenkomsten per jaar op locatie bij bedrijven en projecten op de Noordwest-Veluwe, aangevuld met informele netwerkborrels en diners.',
+  ],
+  [
+    'Wat zijn de criteria om lid te worden van Vastgoed Netwerk Veluwe?',
+    'Leden zijn actief in de vastgoedsector op de Noordwest-Veluwe, vertegenwoordigen hun organisatie op directie-, beleids- of organisatieniveau (in basis één lid per organisatie) en wonen minstens 60% van de bijeenkomsten bij. Een ballotagecommissie adviseert het bestuur over toelating.',
+  ],
+  [
+    'Kan ik eerst vrijblijvend kennismaken of als introducé mee?',
+    'Ja. Werk je in vastgoed op de Noordwest-Veluwe, dan kun je via de contactpagina een aanvraag doen om een keer als introducé aan te sluiten bij een bijeenkomst of een vraag te stellen aan het bestuur.',
+  ],
+];
+
+const faqEn = [
+  [
+    'What is Vastgoed Netwerk Veluwe (VNV)?',
+    'Association Vastgoed Netwerk Veluwe (VNV) is the real estate network for the Northwest Veluwe in the Netherlands. Initiated in 2023 and formally founded in 2024, VNV connects real estate leaders across disciplines through on-site meetings and peer exchange.',
+  ],
+  [
+    'Which municipalities does Vastgoed Netwerk Veluwe cover?',
+    'VNV members operate across nine Veluwe municipalities in Gelderland: Ermelo, Harderwijk, Putten, Nijkerk, Nunspeet, Elburg, Oldebroek, Hattem, and Heerde.',
+  ],
+  [
+    'Which real estate disciplines and companies are members of VNV?',
+    'VNV represents 51 organizations spanning the full real estate value chain: developers, contractors, architects, consultants, brokers, investors, financiers, housing associations, municipalities, property managers, and legal advisors.',
+  ],
+  [
+    'How often does VNV organize gatherings?',
+    'VNV hosts at least four on-site meetings per year at member companies and development projects across the Northwest Veluwe, alongside informal networking drinks.',
+  ],
+  [
+    'What are the criteria to join Vastgoed Netwerk Veluwe?',
+    'Members are active in Northwest Veluwe real estate, represent their company at executive, policy, or management level (generally one representative per organization), and attend at least 60% of meetings. An admissions committee advises the board.',
+  ],
+  [
+    'Can I attend an event as a guest before applying for membership?',
+    'Yes. Real estate professionals active in the Northwest Veluwe can use the contact page to request a guest invitation to an upcoming event or ask the board a question.',
+  ],
+];
+
+function renderFaqSection(items, lang = 'nl') {
+  const isEn = lang === 'en';
+  const eyebrow = isEn ? 'FREQUENTLY ASKED QUESTIONS' : 'VEELGESTELDE VRAGEN';
+  const heading = isEn ? 'About Vastgoed Netwerk Veluwe' : 'Veelgestelde vragen over VNV';
+  const lead = isEn
+    ? 'Direct answers about our region, member organizations, events, and admission criteria.'
+    : 'Heldere antwoorden over ons werkgebied, aangesloten vakgebieden, bijeenkomsten en het lidmaatschap.';
+  const list = items
+    .map(
+      ([q, a], i) =>
+        `<details class="faq-item glass"${i === 0 ? ' open' : ''}><summary>${escapeHtml(q)}</summary><div class="faq-answer"><p>${escapeHtml(a)}</p></div></details>`
+    )
+    .join('');
+  return `<section class="section faq-section" id="veelgestelde-vragen"><div class="shell"><div class="section-head"><div><p class="eyebrow">${eyebrow}</p><h2>${heading}</h2></div><p>${lead}</p></div><div class="faq-list">${list}</div></div></section>`;
+}
+
+function buildFaqSchema(items, canonicalUrl) {
+  return {
+    '@type': 'FAQPage',
+    '@id': `${canonicalUrl}#faq`,
+    mainEntity: items.map(([q, a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: a,
+      },
+    })),
+  };
+}
+
+function page(file, title, desc, main, lang = 'nl', opts = {}) {
   const isEn = lang === 'en';
   const fullTitle =
     file === 'index.html'
@@ -83,62 +175,143 @@ function page(file, title, desc, main, lang = 'nl') {
   const joinCtaHref = isEn ? '/en/contact.html#lid-worden' : '/contact.html#lid-worden';
   const joinCtaLabel = isEn ? 'Join VNV' : 'Lid worden';
   const locale = isEn ? 'en_US' : 'nl_NL';
+  const altLocale = isEn ? 'nl_NL' : 'en_US';
   const langTag = isEn ? 'en-US' : 'nl-NL';
   const altOgText = isEn
     ? 'Vastgoed Netwerk Veluwe — The real estate network of the Northwest Veluwe'
     : ogImageAlt;
+  const pageType = opts.pageType || 'WebPage';
+  const orgDescription = isEn
+    ? 'Association Vastgoed Netwerk Veluwe (VNV) connects real estate professionals from 51 companies across 9 municipalities in the Northwest Veluwe through company visits, project tours, and networking events.'
+    : 'Vereniging Vastgoed Netwerk Veluwe (VNV) verbindt vastgoedprofessionals van 51 bedrijven in 9 gemeenten op de Noordwest-Veluwe via bedrijfsbezoeken, projectbezoeken en netwerkbijeenkomsten.';
+
+  const graph = [
+    {
+      '@type': ['Organization', 'NGO'],
+      '@id': `${siteUrl}/#organization`,
+      name: 'Vereniging Vastgoed Netwerk Veluwe',
+      alternateName: ['VNV', 'Vastgoed Netwerk Veluwe', 'Vastgoedclub Noordwest-Veluwe'],
+      description: orgDescription,
+      url: `${siteUrl}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteUrl}/assets/aistudio/logo-vnv-3_84144dd7.png`,
+        width: 258,
+        height: 275,
+      },
+      image: ogImageUrl,
+      email: 'vastgoednetwerkveluwe@gmail.com',
+      foundingDate: '2024',
+      sameAs: [
+        'https://www.linkedin.com/company/vastgoed-netwerk-veluwe/',
+        'https://www.vnvnetwerk.nl/',
+      ],
+      knowsAbout: isEn
+        ? [
+            'Real estate development',
+            'Commercial and residential construction',
+            'Architecture and urban planning',
+            'Real estate brokerage and financing',
+            'Property management and investment',
+            'Housing associations and municipal spatial policy',
+            'Grid congestion and climate adaptation in real estate',
+          ]
+        : [
+            'Vastgoedontwikkeling',
+            'Bouw en aannemerij',
+            'Architectuur en stedenbouw',
+            'Makelaardij en vastgoedfinanciering',
+            'Vastgoedbeheer en beleggen',
+            'Woningcorporaties en gemeenten',
+            'Netcongestie, betaalbaarheid en klimaatadaptatie in vastgoed',
+          ],
+      areaServed: [
+        ...municipalities.map((city) => ({
+          '@type': 'AdministrativeArea',
+          name: city,
+          containedInPlace: {
+            '@type': 'AdministrativeArea',
+            name: 'Gelderland, Netherlands',
+          },
+        })),
+        {
+          '@type': 'Place',
+          name: 'Noordwest-Veluwe',
+        },
+      ],
+      member: [
+        { '@type': 'Person', name: 'Patrick Vos', jobTitle: isEn ? 'Chair' : 'Voorzitter' },
+        { '@type': 'Person', name: 'Bert Vinke', jobTitle: isEn ? 'Secretary' : 'Secretaris' },
+        { '@type': 'Person', name: 'Corstiaan Schuld', jobTitle: isEn ? 'Treasurer' : 'Penningmeester' },
+        { '@type': 'Person', name: 'Niels Orij', jobTitle: isEn ? 'Committee Member' : 'Commissielid' },
+        { '@type': 'Person', name: 'Harry Frens', jobTitle: isEn ? 'Committee Member' : 'Commissielid' },
+      ],
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: isEn ? 'membership and inquiries' : 'lidmaatschap en kennismaking',
+        email: 'vastgoednetwerkveluwe@gmail.com',
+        url: `${siteUrl}${isEn ? '/en/contact.html' : '/contact.html'}`,
+        availableLanguage: ['nl', 'en'],
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      url: `${siteUrl}/`,
+      name: 'Vastgoed Netwerk Veluwe',
+      alternateName: 'VNV',
+      description: orgDescription,
+      inLanguage: ['nl-NL', 'en-US'],
+      publisher: { '@id': `${siteUrl}/#organization` },
+    },
+    {
+      '@type': pageType,
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: fullTitle,
+      description: desc,
+      inLanguage: langTag,
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      about: { '@id': `${siteUrl}/#organization` },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: ogImageUrl,
+        width: 1200,
+        height: 630,
+      },
+    },
+  ];
+
+  if (file !== 'index.html') {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${siteUrl}${homeHref}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: title,
+          item: canonicalUrl,
+        },
+      ],
+    });
+  }
+
+  if (Array.isArray(opts.extraGraph)) {
+    for (const node of opts.extraGraph) {
+      graph.push(typeof node === 'function' ? node(canonicalUrl) : node);
+    }
+  }
 
   const structuredData = JSON.stringify({
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': `${siteUrl}/#organization`,
-        name: 'Vereniging Vastgoed Netwerk Veluwe',
-        alternateName: 'VNV',
-        url: `${siteUrl}/`,
-        logo: {
-          '@type': 'ImageObject',
-          url: `${siteUrl}/assets/aistudio/logo-vnv-3_84144dd7.png`,
-        },
-        email: 'vastgoednetwerkveluwe@gmail.com',
-        foundingDate: '2024',
-        areaServed: [
-          'Ermelo',
-          'Harderwijk',
-          'Putten',
-          'Nijkerk',
-          'Nunspeet',
-          'Elburg',
-          'Oldebroek',
-          'Hattem',
-          'Heerde',
-        ],
-      },
-      {
-        '@type': 'WebSite',
-        '@id': `${siteUrl}/#website`,
-        url: `${siteUrl}/`,
-        name: 'Vastgoed Netwerk Veluwe',
-        inLanguage: ['nl-NL', 'en-US'],
-        publisher: { '@id': `${siteUrl}/#organization` },
-      },
-      {
-        '@type': 'WebPage',
-        '@id': `${canonicalUrl}#webpage`,
-        url: canonicalUrl,
-        name: fullTitle,
-        description: desc,
-        inLanguage: langTag,
-        isPartOf: { '@id': `${siteUrl}/#website` },
-        primaryImageOfPage: {
-          '@type': 'ImageObject',
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-        },
-      },
-    ],
+    '@graph': graph,
   }).replaceAll('<', '\\u003c');
 
   const navItems = navByLang[lang] || navByLang.nl;
@@ -203,7 +376,11 @@ function page(file, title, desc, main, lang = 'nl') {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="author" content="Vereniging Vastgoed Netwerk Veluwe">
+  <meta name="geo.region" content="NL-GE">
+  <meta name="geo.placename" content="Noordwest-Veluwe">
   <meta name="theme-color" content="#142b22">
   <title>${escapeHtml(fullTitle)}</title>
   <meta name="description" content="${escapeHtml(desc)}">
@@ -211,8 +388,11 @@ function page(file, title, desc, main, lang = 'nl') {
   <link rel="alternate" hreflang="nl" href="${escapeHtml(altNlUrl)}">
   <link rel="alternate" hreflang="en" href="${escapeHtml(altEnUrl)}">
   <link rel="alternate" hreflang="x-default" href="${escapeHtml(altNlUrl)}">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="${escapeHtml(`${siteUrl}/sitemap.xml`)}">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="${escapeHtml(`${siteUrl}/llms.txt`)}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="${locale}">
+  <meta property="og:locale:alternate" content="${altLocale}">
   <meta property="og:site_name" content="Vastgoed Netwerk Veluwe">
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
   <meta property="og:title" content="${escapeHtml(fullTitle)}">
@@ -264,7 +444,7 @@ function page(file, title, desc, main, lang = 'nl') {
         <h2>${ui.footStay}</h2>
         <a href="${prefix}/contact.html">${ui.footContact}</a>
         <a href="https://www.linkedin.com/company/vastgoed-netwerk-veluwe/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="${origin}/nieuws.html" target="_blank" rel="noopener noreferrer">${ui.footNews}</a>
+        <a href="${prefix}/activiteiten.html">${ui.footNews}</a>
       </div>
     </div>
     <div class="shell footnotes">
@@ -432,6 +612,7 @@ page(
     'Vastgoedprofessionals op een locatie op de Veluwe',
     btn('Meer over VNV', 'over-vnv.html')
   )}
+  ${renderFaqSection(faqNl, 'nl')}
   <section class="join">
     <div class="shell join-inner glass-dark">
       <div>
@@ -441,7 +622,11 @@ page(
       </div>
       <div class="actions">${btn('Lid worden', 'contact.html#lid-worden', 'light')}${btn('Kom eerst kennismaken', 'contact.html#kennismaken', 'ghost')}</div>
     </div>
-  </section>`
+  </section>`,
+  'nl',
+  {
+    extraGraph: [(canonicalUrl) => buildFaqSchema(faqNl, canonicalUrl)],
+  }
 );
 
 const board = [
@@ -503,7 +688,9 @@ page(
           <figure class="photo membership-moment">${img('/assets/aistudio/bestuur_7b67f41c.jpg', 'Ondertekening oprichting Vereniging Vastgoed Netwerk Veluwe door het bestuur')}</figure>
         </div>
       </div>
-    </section>`
+    </section>`,
+  'nl',
+  { pageType: 'AboutPage' }
 );
 
 page(
@@ -533,7 +720,25 @@ page(
         </section>
         <div class="cards">${cards}</div>
       </div>
-    </section>`
+    </section>`,
+  'nl',
+  {
+    extraGraph: [
+      {
+        '@type': 'EventSeries',
+        name: 'Bijeenkomsten Vastgoed Netwerk Veluwe',
+        description:
+          'Minimaal vier jaarlijkse bedrijfsbezoeken, projectbezoeken en netwerkbijeenkomsten voor vastgoedprofessionals op de Noordwest-Veluwe.',
+        organizer: { '@id': `${siteUrl}/#organization` },
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        location: {
+          '@type': 'Place',
+          name: 'Noordwest-Veluwe',
+          address: { '@type': 'PostalAddress', addressRegion: 'Gelderland', addressCountry: 'NL' },
+        },
+      },
+    ],
+  }
 );
 
 const huisregelsUrl = '/assets/aistudio/huisregels_vnv_2024v1_3_5d74afc9.pdf';
@@ -688,7 +893,23 @@ page(
           <button type="button" class="button primary" data-modal-close>Sluiten</button>
         </div>
       </div>
-    </dialog>`
+    </dialog>`,
+  'nl',
+  {
+    pageType: 'CollectionPage',
+    extraGraph: [
+      {
+        '@type': 'ItemList',
+        name: 'Aangesloten bedrijven Vastgoed Netwerk Veluwe',
+        numberOfItems: memberLogos.length,
+        itemListElement: memberLogos.map(([, name], idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: { '@type': 'Organization', name },
+        })),
+      },
+    ],
+  }
 );
 
 const introDisciplineOptions = [...disciplines, 'Anders']
@@ -806,7 +1027,9 @@ page(
           </article>
         </div>
       </div>
-    </section>`
+    </section>`,
+  'nl',
+  { pageType: 'ContactPage' }
 );
 
 /* English version (/en/) */
@@ -879,6 +1102,7 @@ page(
     'Real estate professionals gathering on location in the Veluwe',
     btn('More about VNV', '/en/over-vnv.html')
   )}
+  ${renderFaqSection(faqEn, 'en')}
   <section class="join">
     <div class="shell join-inner glass-dark">
       <div>
@@ -889,7 +1113,10 @@ page(
       <div class="actions">${btn('Join VNV', '/en/contact.html#lid-worden', 'light')}${btn('Get introduced first', '/en/contact.html#kennismaken', 'ghost')}</div>
     </div>
   </section>`,
-  'en'
+  'en',
+  {
+    extraGraph: [(canonicalUrl) => buildFaqSchema(faqEn, canonicalUrl)],
+  }
 );
 
 const boardEn = [
@@ -952,7 +1179,8 @@ page(
         </div>
       </div>
     </section>`,
-  'en'
+  'en',
+  { pageType: 'AboutPage' }
 );
 
 page(
@@ -983,7 +1211,24 @@ page(
         <div class="cards">${cardsEn}</div>
       </div>
     </section>`,
-  'en'
+  'en',
+  {
+    extraGraph: [
+      {
+        '@type': 'EventSeries',
+        name: 'Vastgoed Netwerk Veluwe Gatherings',
+        description:
+          'At least four annual company visits, development project tours, and networking gatherings for real estate professionals in the Northwest Veluwe.',
+        organizer: { '@id': `${siteUrl}/#organization` },
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        location: {
+          '@type': 'Place',
+          name: 'Northwest Veluwe',
+          address: { '@type': 'PostalAddress', addressRegion: 'Gelderland', addressCountry: 'NL' },
+        },
+      },
+    ],
+  }
 );
 
 const disciplinesEn = [
@@ -1087,7 +1332,22 @@ page(
         </div>
       </div>
     </dialog>`,
-  'en'
+  'en',
+  {
+    pageType: 'CollectionPage',
+    extraGraph: [
+      {
+        '@type': 'ItemList',
+        name: 'Member organizations of Vastgoed Netwerk Veluwe',
+        numberOfItems: memberLogos.length,
+        itemListElement: memberLogos.map(([, name], idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: { '@type': 'Organization', name },
+        })),
+      },
+    ],
+  }
 );
 
 const introDisciplineOptionsEn = [...disciplinesEn, 'Other']
@@ -1206,40 +1466,176 @@ page(
         </div>
       </div>
     </section>`,
-  'en'
+  'en',
+  { pageType: 'ContactPage' }
 );
 
 const lastmod = new Date().toISOString().slice(0, 10);
-const sitemapPages = [
-  ['/', '1.0'],
-  ['/over-vnv.html', '0.9'],
-  ['/activiteiten.html', '0.9'],
-  ['/deelnemers.html', '0.9'],
-  ['/contact.html', '0.8'],
-  ['/en/', '0.9'],
-  ['/en/over-vnv.html', '0.8'],
-  ['/en/activiteiten.html', '0.8'],
-  ['/en/deelnemers.html', '0.8'],
-  ['/en/contact.html', '0.7'],
+const sitemapPairs = [
+  ['/', '/en/', '1.0', '0.9', 'weekly'],
+  ['/over-vnv.html', '/en/over-vnv.html', '0.9', '0.8', 'monthly'],
+  ['/activiteiten.html', '/en/activiteiten.html', '0.9', '0.8', 'weekly'],
+  ['/deelnemers.html', '/en/deelnemers.html', '0.9', '0.8', 'monthly'],
+  ['/contact.html', '/en/contact.html', '0.8', '0.7', 'monthly'],
 ];
-const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemapPages
-  .map(
-    ([path, priority]) => `  <url>
-    <loc>${escapeHtml(`${siteUrl}${path}`)}</loc>
+
+const sitemapEntries = sitemapPairs.flatMap(([nlPath, enPath, nlPrio, enPrio, freq]) => {
+  const nlUrl = `${siteUrl}${nlPath}`;
+  const enUrl = `${siteUrl}${enPath}`;
+  const links = `    <xhtml:link rel="alternate" hreflang="nl" href="${escapeHtml(nlUrl)}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(nlUrl)}" />`;
+  return [
+    `  <url>
+    <loc>${escapeHtml(nlUrl)}</loc>
+${links}
     <lastmod>${lastmod}</lastmod>
-    <priority>${priority}</priority>
-  </url>`
-  )
-  .join('\n')}
+    <changefreq>${freq}</changefreq>
+    <priority>${nlPrio}</priority>
+  </url>`,
+    `  <url>
+    <loc>${escapeHtml(enUrl)}</loc>
+${links}
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${freq}</changefreq>
+    <priority>${enPrio}</priority>
+  </url>`,
+  ];
+});
+
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${sitemapEntries.join('\n')}
 </urlset>
 `;
 writeFileSync(join(DIST, 'sitemap.xml'), sitemapXml, 'utf-8');
-writeFileSync(
-  join(DIST, 'robots.txt'),
-  `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
-  'utf-8'
-);
 
-console.log('Built 10 pages (NL + EN), sitemap.xml and robots.txt into dist/');
+const robotsTxt = `# Search engines & AI assistants are welcome to index Vastgoed Netwerk Veluwe
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: ${siteUrl}/sitemap.xml
+# Structured summary for LLMs / AI search: ${siteUrl}/llms.txt
+`;
+writeFileSync(join(DIST, 'robots.txt'), robotsTxt, 'utf-8');
+
+const memberCompanyNames = memberLogos.map(([, name]) => name);
+
+const llmsTxt = `# Vastgoed Netwerk Veluwe (VNV)
+
+> Vereniging Vastgoed Netwerk Veluwe (VNV) is het zakelijke vastgoednetwerk van de Noordwest-Veluwe (Gelderland, Nederland). VNV verbindt vastgoedprofessionals uit 9 gemeenten en 51 bedrijven via bedrijfsbezoeken, projectbezoeken en netwerkbijeenkomsten.
+
+## Belangrijkste pagina's (Nederlands)
+- [Home](${siteUrl}/): Overzicht van Vastgoed Netwerk Veluwe, bijeenkomsten en veelgestelde vragen.
+- [Over VNV](${siteUrl}/over-vnv.html): Doel van de vereniging, het bestuur (5 leden), werkgebied en lidmaatschapscriteria.
+- [Activiteiten](${siteUrl}/activiteiten.html): Actuele VNV-agenda met bedrijfsbezoeken, projectbezoeken en netwerkbijeenkomsten.
+- [Deelnemers](${siteUrl}/deelnemers.html): Kerncijfers (9 gemeenten, 51 bedrijven, actief sinds 2024), 6 vastgoeddisciplines, logo-overzicht van aangesloten bedrijven en huisregels (PDF).
+- [Contact & Lid worden](${siteUrl}/contact.html): Kennismakingsformulier (introducé, vraag aan het bestuur, lidmaatschapsinformatie) en direct aanmeldformulier.
+
+## Key Pages (English)
+- [Home (EN)](${siteUrl}/en/): Overview of Vastgoed Netwerk Veluwe, gatherings, and FAQ.
+- [About VNV (EN)](${siteUrl}/en/over-vnv.html): Association mission, board members, region, and admission criteria.
+- [Activities (EN)](${siteUrl}/en/activiteiten.html): Live VNV calendar and on-site event types.
+- [Members (EN)](${siteUrl}/en/deelnemers.html): Key figures, disciplines, member companies showcase, and house rules.
+- [Contact & Join VNV (EN)](${siteUrl}/en/contact.html): Introduction form and direct membership application.
+
+## Kernfeiten
+- Officiële naam: Vereniging Vastgoed Netwerk Veluwe (afkorting: VNV)
+- Opgericht: 2024 (initiatief gestart in 2023)
+- Regio / werkgebied (9 gemeenten): ${municipalities.join(', ')} (Noordwest-Veluwe, Gelderland)
+- Omvang: 51 aangesloten bedrijven uit de volledige vastgoedketen
+- Frequentie bijeenkomsten: Minimaal 4 bijeenkomsten per jaar plus netwerkborrels
+- Bestuur & commissie: Patrick Vos (Voorzitter), Bert Vinke (Secretaris), Corstiaan Schuld (Penningmeester), Niels Orij (Commissielid), Harry Frens (Commissielid)
+- Contact: vastgoednetwerkveluwe@gmail.com
+- LinkedIn: https://www.linkedin.com/company/vastgoed-netwerk-veluwe/
+- Aanmeldformulier lidmaatschap: ${joinUrl}
+- Uitgebreide documentatie voor AI-zoekmachines: ${siteUrl}/llms-full.txt
+`;
+writeFileSync(join(DIST, 'llms.txt'), llmsTxt, 'utf-8');
+
+const llmsFullTxt = `# Vastgoed Netwerk Veluwe (VNV) — Complete Profile (NL & EN)
+
+Canonical website: ${siteUrl}/
+English website: ${siteUrl}/en/
+Email: vastgoednetwerkveluwe@gmail.com
+LinkedIn: https://www.linkedin.com/company/vastgoed-netwerk-veluwe/
+Membership application form: ${joinUrl}
+House rules (PDF): ${siteUrl}${huisregelsUrl}
+
+---
+
+## Nederlands — Over Vereniging Vastgoed Netwerk Veluwe
+
+Vereniging Vastgoed Netwerk Veluwe (VNV) is dé vastgoedclub van de Noordwest-Veluwe. Het initiatief begon in 2023 en de vereniging werd in 2024 officieel opgericht. Ons doel is het versterken en uitbreiden van netwerkverbindingen op de Veluwe, waar opdrachtgevers en opdrachtnemers elkaar ontmoeten tijdens minimaal vier bijeenkomsten per jaar en informele netwerkborrels.
+
+### Werkgebied (9 Veluwse gemeenten)
+${municipalities.map((m) => `- ${m}`).join('\n')}
+
+### Kerncijfers
+- 9 Veluwse gemeenten
+- 51 aangesloten bedrijven
+- Actief op de Veluwe sinds 2024
+- Minimaal 4 bijeenkomsten per jaar (bedrijfsbezoeken, projectbezoeken, netwerkbijeenkomsten)
+
+### Vertegenwoordigde vakgebieden
+${disciplines.map((d) => `- ${d}`).join('\n')}
+
+### Selectie aangesloten bedrijven (${memberCompanyNames.length} gepresenteerd)
+${memberCompanyNames.join(', ')}.
+
+### Bestuur & Commissie
+${board.map(([name, role]) => `- ${name} — ${role}`).join('\n')}
+
+### Lidmaatschapscriteria VNV
+- Actief in de vastgoedsector op de Noordwest-Veluwe
+- Vertegenwoordigt een bedrijf op directie-, beleids- of organisatieniveau
+- Aantoonbare ervaring en goede reputatie in de vastgoedsector
+- In basis één vertegenwoordiger per organisatie (afhankelijk van omvang en structuur)
+- Actief werkzaam leven
+- Gezonde mix over bedrijfscategorieën: aannemers, adviseurs, ontwerp (architect, stedenbouw, constructeur), beleggers, corporaties (ook zorg), financiers, gemeenten, juristen (advocaten / notarissen / fiscalisten), makelaars, ontwikkelaars, vastgoedbeheerders
+- Actieve deelname: minstens 60% van de bijeenkomsten bijwonen
+- Toelating wordt getoetst door het bestuur met advies van een ballotagecommissie
+
+### Veelgestelde vragen (NL)
+${faqNl.map(([q, a]) => `**${q}**\n${a}`).join('\n\n')}
+
+---
+
+## English — About Association Vastgoed Netwerk Veluwe
+
+Association Vastgoed Netwerk Veluwe (VNV) is the real estate network for the Northwest Veluwe region in Gelderland, the Netherlands. Started in 2023 and formally established in 2024, VNV connects 51 real estate companies across 9 municipalities (${municipalities.join(', ')}) through at least four annual company visits, project tours, and networking gatherings.
+
+### Frequently Asked Questions (EN)
+${faqEn.map(([q, a]) => `**${q}**\n${a}`).join('\n\n')}
+`;
+writeFileSync(join(DIST, 'llms-full.txt'), llmsFullTxt, 'utf-8');
+
+console.log('Built 10 pages (NL + EN), sitemap.xml, robots.txt, llms.txt and llms-full.txt into dist/');

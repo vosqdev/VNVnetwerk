@@ -3,6 +3,12 @@
   publish = "dist"
 
 [[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
@@ -11,6 +17,30 @@
   for = "/media/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/llms-full.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+
+[[redirects]]
+  from = "https://vnvnetwerk.nl/*"
+  to = "https://www.vnvnetwerk.nl/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://vnvnetwerk.nl/*"
+  to = "https://www.vnvnetwerk.nl/:splat"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/index.html"

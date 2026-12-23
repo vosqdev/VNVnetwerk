@@ -1553,6 +1553,87 @@ footer h2 {
   }
 }
 
+/* Veelgestelde vragen (FAQ — Google & AI search) */
+.faq-section {
+  padding-top: clamp(1rem, 2.5vw, 2rem);
+}
+
+.faq-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.faq-item {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.faq-item[open] {
+  border-color: rgba(182, 137, 75, 0.45);
+  box-shadow: 0 18px 36px -24px rgba(14, 31, 24, 0.26);
+}
+
+.faq-item summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem 1.35rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--forest-950);
+  cursor: pointer;
+  user-select: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: '+';
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(20, 43, 34, 0.08);
+  color: var(--forest-900);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.faq-item[open] summary::after {
+  content: '−';
+  background: var(--forest-900);
+  color: var(--white);
+}
+
+.faq-item summary:hover {
+  color: var(--forest-800);
+}
+
+.faq-answer {
+  padding: 0 1.35rem 1.25rem;
+  border-top: 1px solid rgba(20, 43, 34, 0.08);
+}
+
+.faq-answer p {
+  margin: 0.9rem 0 0;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--ink-700);
+}
+
 /* Responsive — Tablet Landscape & Compact Desktop */
 @media (max-width: 1080px) {
   #navigatie > a:not(.button) {
@@ -1624,7 +1705,8 @@ footer h2 {
   .section-head,
   .split,
   .contact-layout,
-  .membership-card {
+  .membership-card,
+  .faq-list {
     grid-template-columns: 1fr;
   }
 
