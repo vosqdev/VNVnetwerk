@@ -3,16 +3,36 @@
   const nav = document.getElementById('navigatie');
 
   if (menuBtn && nav) {
-    const closeMenu = () => {
-      menuBtn.setAttribute('aria-expanded', 'false');
-      nav.classList.remove('is-open');
+    const labelEl = menuBtn.querySelector('.menu-label');
+
+    const setMenuOpen = (open) => {
+      menuBtn.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+      if (labelEl) {
+        labelEl.textContent = open ? 'Sluiten' : 'Menu';
+      }
     };
+
+    const closeMenu = () => setMenuOpen(false);
 
     menuBtn.addEventListener('click', () => {
       const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
-      menuBtn.setAttribute('aria-expanded', String(!expanded));
-      nav.classList.toggle('is-open', !expanded);
+      setMenuOpen(!expanded);
     });
+
+    nav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    const desktopMedia = window.matchMedia('(min-width: 961px)');
+    const handleMediaChange = (event) => {
+      if (event.matches && nav.classList.contains('is-open')) {
+        closeMenu();
+      }
+    };
+    if (typeof desktopMedia.addEventListener === 'function') {
+      desktopMedia.addEventListener('change', handleMediaChange);
+    }
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && nav.classList.contains('is-open')) {
@@ -49,8 +69,13 @@
       agendaBox.classList.toggle('is-open', next);
 
       if (next && !loaded) {
-        const url = agendaBox.getAttribute('data-url');
-        if (url) {
+        const baseUrl = agendaBox.getAttribute('data-url');
+        if (baseUrl) {
+          const isMobile = window.innerWidth < 680;
+          const url =
+            isMobile && !baseUrl.includes('mode=')
+              ? `${baseUrl}&mode=AGENDA`
+              : baseUrl;
           const iframe = document.createElement('iframe');
           iframe.src = url;
           iframe.title = 'Agenda van Vastgoed Netwerk Veluwe';

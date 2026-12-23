@@ -79,7 +79,7 @@ function page(file, title, desc, main) {
   <header class="mast">
     <div class="shell bar glass">
       <a class="brand" href="index.html" aria-label="Vastgoed Netwerk Veluwe, homepage">${logo}</a>
-      <button type="button" class="menu" aria-expanded="false" aria-controls="navigatie">Menu</button>
+      <button type="button" class="menu" aria-expanded="false" aria-controls="navigatie"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="menu-label">Menu</span></button>
       <nav id="navigatie" aria-label="Hoofdnavigatie">${links}<a class="button primary nav-cta" href="contact.html#lid-worden">Lid worden</a></nav>
     </div>
   </header>
