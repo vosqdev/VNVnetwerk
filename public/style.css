@@ -617,6 +617,25 @@ button:focus-visible {
   color: var(--ink-500);
 }
 
+.board-mission {
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  padding: clamp(1.45rem, 3vw, 2.15rem) clamp(1.5rem, 3.5vw, 2.5rem);
+  border-radius: var(--radius-lg);
+}
+
+.board-mission p {
+  margin: 0;
+  max-width: 78ch;
+  font-size: clamp(1rem, 1.35vw, 1.08rem);
+  line-height: 1.7;
+  color: var(--ink-700);
+}
+
+.board-mission strong {
+  color: var(--forest-950);
+  font-weight: 700;
+}
+
 /* Calendar */
 .calendar {
   padding: 1.65rem;

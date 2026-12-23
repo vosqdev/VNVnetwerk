@@ -208,7 +208,6 @@ function optimizeDistImages() {
     ['Ventus-Advies_aa6bc5b1.jpg', ['-resize', '480x240>', '-strip', '-quality', '86']],
     ['Gemini_Generated_Image_02e006a7_4e79a76d.png', ['-resize', '720x720>', '-strip']],
     ['Scherm_afbeelding_2026-12-23_om_12.16.00_9313997f.png', ['-resize', '1440x1080>', '-strip', 'PNG8:']],
-    ['Scherm_afbeelding_2026-12-23_om_13.43.20_7df029fc.png', ['-resize', '1280x720>', '-strip', 'PNG8:']],
   ];
 
   for (const [file, args] of targets) {
@@ -320,7 +319,7 @@ page(
       btn('Bekijk het lidmaatschap', 'deelnemers.html'),
       'map-section'
     ) +
-    `<section class="section gatherings"><div class="shell"><div class="section-head"><div><p class="eyebrow">ORGANISATIE</p><h2>Het bestuur</h2></div></div><div class="people">${members}</div></div></section>` +
+    `<section class="section gatherings"><div class="shell"><div class="section-head"><div><p class="eyebrow">ORGANISATIE</p><h2>Het bestuur</h2></div></div><div class="people">${members}</div><div class="board-mission glass"><p><strong>Ons doel?</strong> Het versterken en uitbreiden van netwerk verbindingen op de Veluwe! Bij ons komen opdrachtgevers en opdrachtnemers samen in een levendig netwerk waar nieuwe leden altijd welkom zijn. We organiseren minimaal vier bijeenkomsten per jaar, vaak samen met onze leden, en daarnaast zijn er ook netwerkborrels die je niet wilt missen. Sluit je aan en laat je inspireren en motiveren door gelijkgestemden!</p></div></div></section>` +
     `<section class="section membership-section" id="lidmaatschap-vnv">
       <div class="shell membership-card glass-dark">
         <div class="membership-copy">
@@ -342,7 +341,7 @@ page(
         </div>
         <div class="membership-media">
           <div class="photo membership-photo">${img('/assets/aistudio/Gemini_Generated_Image_02e006a7_4e79a76d.png', 'Embleem van Vastgoed Netwerk Veluwe')}</div>
-          <figure class="photo membership-moment">${img('/assets/aistudio/Scherm_afbeelding_2026-12-23_om_13.43.20_7df029fc.png', 'Ondertekening oprichting Vereniging Vastgoed Netwerk Veluwe door het bestuur')}</figure>
+          <figure class="photo membership-moment">${img('/assets/aistudio/bestuur_7b67f41c.jpg', 'Ondertekening oprichting Vereniging Vastgoed Netwerk Veluwe door het bestuur')}</figure>
         </div>
       </div>
     </section>`
