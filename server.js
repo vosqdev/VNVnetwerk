@@ -165,6 +165,18 @@ app.get('/favicon.ico', (_req, res) => {
   return res.status(204).end();
 });
 
+app.get('/', (_req, res) => {
+  const indexPath = join(DIST, 'index.html');
+  if (existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+  return res.status(404).send('Not found');
+});
+
+app.get('/index.html', (_req, res) => {
+  return res.redirect(302, '/');
+});
+
 app.use(
   express.static(DIST, {
     extensions: ['html'],
@@ -172,12 +184,8 @@ app.use(
   })
 );
 
-app.use((req, res) => {
-  const indexPath = join(DIST, 'index.html');
-  if (existsSync(indexPath)) {
-    return res.sendFile(indexPath);
-  }
-  return res.status(404).send('Not found');
+app.use((_req, res) => {
+  return res.redirect(302, '/');
 });
 
 app.listen(PORT, HOST, () => {

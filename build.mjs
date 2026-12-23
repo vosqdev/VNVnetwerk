@@ -12,7 +12,7 @@ const calUrl =
   'https://calendar.google.com/calendar/embed?height=600&wkst=1&ctz=Europe%2FAmsterdam&showPrint=0&src=dmFzdGdvZWRuZXR3ZXJrdmVsdXdlQGdtYWlsLmNvbQ&src=bmwuZHV0Y2gjaG9saWRheUBncm91cC52LmNhbGVuZGFyLmdvb2dsZS5jb20&color=%23039BE5&color=%230B8043';
 
 const nav = [
-  ['index.html', 'Home'],
+  ['/', 'Home'],
   ['over-vnv.html', 'Over VNV'],
   ['activiteiten.html', 'Activiteiten'],
   ['deelnemers.html', 'Deelnemers'],
@@ -38,7 +38,7 @@ function btn(text, url, kind = 'primary') {
 }
 
 function img(name, alt, attrs = 'loading="lazy"') {
-  const src = name.startsWith('/') ? name : `media/${name}`;
+  const src = name.startsWith('/') ? name : `/media/${name}`;
   return `<img src="${src}" alt="${escapeHtml(alt)}" ${attrs}>`;
 }
 
@@ -48,10 +48,10 @@ function page(file, title, desc, main) {
       ? `Vastgoed Netwerk Veluwe — ${title}`
       : `${title} — Vastgoed Netwerk Veluwe`;
   const links = nav
-    .map(
-      ([href, label]) =>
-        `<a href="${href}"${href === file ? ' aria-current="page"' : ''}>${label}</a>`
-    )
+    .map(([href, label]) => {
+      const isCurrent = (href === '/' && file === 'index.html') || href === file;
+      return `<a href="${href}"${isCurrent ? ' aria-current="page"' : ''}>${label}</a>`;
+    })
     .join('');
 
   const html = `<!doctype html>
@@ -71,14 +71,14 @@ function page(file, title, desc, main) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="menu.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/menu.js"></script>
 </head>
 <body>
   <a class="skip" href="#inhoud">Naar inhoud</a>
   <header class="mast">
     <div class="shell bar glass">
-      <a class="brand" href="index.html" aria-label="Vastgoed Netwerk Veluwe, homepage">${logo}</a>
+      <a class="brand" href="/" aria-label="Vastgoed Netwerk Veluwe, homepage">${logo}</a>
       <button type="button" class="menu" aria-expanded="false" aria-controls="navigatie"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="menu-label">Menu</span></button>
       <nav id="navigatie" aria-label="Hoofdnavigatie">${links}<a class="button primary nav-cta" href="contact.html#lid-worden">Lid worden</a></nav>
     </div>
@@ -87,7 +87,7 @@ function page(file, title, desc, main) {
   <footer>
     <div class="shell foot">
       <div>
-        <a class="brand" href="index.html">${logo}</a>
+        <a class="brand" href="/">${logo}</a>
         <p>Het netwerk voor vastgoedprofessionals op de Noordwest-Veluwe.</p>
       </div>
       <div>
@@ -104,7 +104,7 @@ function page(file, title, desc, main) {
       </div>
     </div>
     <div class="shell footnotes">
-      <small>Vastgoed Netwerk Veluwe</small>
+      <small>&copy; 2026 Vastgoed Netwerk Veluwe | Design VOVON</small>
       <button type="button" class="footnote-trigger" data-modal-open="disclaimer-modal">Privacy en disclaimer</button>
     </div>
   </footer>
@@ -121,9 +121,9 @@ function page(file, title, desc, main) {
         <p>Om toegang te krijgen tot bepaalde onderdelen van deze website, kan de gebruiker worden gevraagd om persoonlijke en/of bedrijfsgegevens op te geven, zoals naam en adres. Dergelijke gegevens zullen door VNV te allen tijde vertrouwelijk worden behandeld en alleen ten behoeve van de relatie met VNV worden verwerkt. VNV zal de gegevens van de gebruikers niet aan derden verstrekken, tenzij dit noodzakelijk is voor het leveren van de door de gebruikers bestelde diensten en/of producten. In dergelijk gevallen zijn deze derden niet gerechtigd de gegevens voor enig ander doel te gebruiken dan in verband met het leveren van de door de gebruikers bestelde diensten en/of producten.</p>
         <p>Hoewel niet iedere gebruiker zich er wellicht van bewust is, wordt door uw aanwezigheid op het Internet tussen uw computer en andere computersystemen continu informatie uitgewisseld, zoals IP-nummer, type besturingssysteem, type internetbrowser, etc. Bij beheerders van de computersystemen en websites is deze informatie beschikbaar en kan die informatie worden gebruikt om kwaliteit en toegankelijkheid van de betreffende website te verbeteren. Voorzover onze beheerder dergelijke gegevens gebruikt, worden deze gegevens louter en alleen ten behoeve van het verbeteren van onze website gebruikt en zal de informatie na gebruik worden verwijderd.</p>
         <p>Cookies zijn kleine tekstbestanden die automatisch door een bezochte internetpagina op de computer van een bezoeker worden geplaatst. In deze cookies kunnen bijvoorbeeld de voorkeuren van de bezoeker worden vastgelegd, zodat de internetpagina bij een volgend bezoek automatisch aan deze voorkeuren kan worden aangepast. Ook kunnen (tijdelijke) cookies worden gebruikt om de werking van een internetpagina te verbeteren. Voor zover VNV dergelijke cookies gebruikt, zijn deze bedoeld om onze website efficiënter te laten werken en niet om gegevens over het individuele internetgebruik te verzamelen.</p>
-        <p>De website van VNV bevat links naar andere websites die buiten het VNV domein liggen. Deze links zijn slechts opgenomen ter informatie aan de gebruikers van onze site. VNV is noch verantwoordelijk en/of aansprakelijk voor de inhoud van de andere websites, noch voor de privacybescherming op die sites.</p>
+        <p>De website van VNV bevat links naar andere websites die buiten het VNV domein liggen. Deze links zijn slechts opgenomen ter informatie aan de gebruikers van onze site. Noch VNV, noch de beheerder van deze website is verantwoordelijk en/of aansprakelijk voor de inhoud van de andere websites, noch voor de privacybescherming op die sites.</p>
         <h3>Disclaimer</h3>
-        <p>Ondanks het feit dat VNV de uiterste zorg besteedt aan de betrouwbaarheid en de actualiteit van de gegevens, kunnen hierin onjuistheden voorkomen. VNV is dan ook niet aansprakelijk voor de gevolgen van het overnemen van de verstrekte informatie. VNV is evenmin aansprakelijk voor schade als gevolg van onjuistheden, problemen veroorzaakt door of inherent aan het verspreiden van informatie via Internet alsmede als gevolg van technische storingen. Aan de gepresenteerde informatie kunnen géén rechten worden ontleend.</p>
+        <p>Ondanks het feit dat VNV en de beheerder van deze website de uiterste zorg besteden aan de betrouwbaarheid en de actualiteit van de gegevens, kunnen hierin onjuistheden voorkomen. Noch VNV, noch de beheerder van deze website is verantwoordelijk of aansprakelijk voor de gevolgen van het overnemen of gebruiken van de verstrekte informatie. VNV en de beheerder zijn evenmin verantwoordelijk of aansprakelijk voor schade als gevolg van onjuistheden, onvolledigheden, problemen veroorzaakt door of inherent aan het verspreiden van informatie via Internet alsmede als gevolg van technische storingen. Aan de gepresenteerde informatie kunnen géén rechten worden ontleend.</p>
       </div>
       <div class="modal-foot">
         <button type="button" class="button primary" data-modal-close>Sluiten</button>
@@ -138,7 +138,7 @@ function page(file, title, desc, main) {
 }
 
 function intro(label, h, body, media = 'veluwe.jpg', pos = 'center') {
-  const src = media.startsWith('/') ? media : `media/${media}`;
+  const src = media.startsWith('/') ? media : `/media/${media}`;
   return `<section class="subhero" style="--scene:url(${src});--scene-pos:${pos}"><div class="shell"><div class="subcopy glass-dark"><p class="eyebrow">${label}</p><h1>${h}</h1><p>${body}</p></div></div></section>`;
 }
 
@@ -346,7 +346,7 @@ page(
     </section>`
 );
 
-const huisregelsUrl = `${origin}/uploads/1/5/1/2/151244099/huisregels_vnv_2024v1_3.pdf`;
+const huisregelsUrl = '/assets/aistudio/huisregels_vnv_2024v1_3_5d74afc9.pdf';
 const disciplines = [
   'Ontwerp en advies',
   'Bouw en ontwikkeling',
@@ -379,14 +379,57 @@ page(
         <div class="photo art">${img('/assets/aistudio/photo-2024-05-29-21-58-06_orig_ff7bdd40.jpg', 'Groepsfoto van deelnemers van Vastgoed Netwerk Veluwe op locatie')}</div>
       </div>
     </section>
+    <section class="section stats-section" aria-label="Kerncijfers Vastgoed Netwerk Veluwe">
+      <div class="shell stats-card glass-dark">
+        <p class="stats-title">VASTGOED NETWERK VELUWE</p>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <p class="stat-kicker">Onze leden actief in</p>
+            <strong class="stat-value" data-count-from="0" data-count-to="9" data-count-duration="1100">9</strong>
+            <p class="stat-label">VELUWSE GEMEENTEN</p>
+          </div>
+          <div class="stat-item">
+            <p class="stat-kicker">Onze leden zijn actief bij</p>
+            <strong class="stat-value" data-count-from="0" data-count-to="51" data-count-duration="1400">51</strong>
+            <p class="stat-label">BEDRIJVEN</p>
+          </div>
+          <div class="stat-item">
+            <p class="stat-kicker">Ons netwerk is sinds</p>
+            <strong class="stat-value" data-count-from="2000" data-count-to="2024" data-count-duration="1250">2024</strong>
+            <p class="stat-label">ACTIEF OP DE VELUWE</p>
+          </div>
+        </div>
+      </div>
+    </section>
     <section class="section">
       <div class="shell policy glass">
         <p class="eyebrow">LIDMAATSCHAP</p>
         <h2>Voor wie is VNV?</h2>
         <p>Voor vastgoedprofessionals die actief zijn op de Noordwest-Veluwe en hun organisatie op directie-, beleids- of organisatieniveau vertegenwoordigen. Van leden wordt verwacht dat ze minstens 60% van de bijeenkomsten bijwonen. De ballotagecommissie ondersteunt het bestuur bij de toelating.</p>
-        <div class="actions">${btn('Meer over aanmelden', 'contact.html#lid-worden')}${btn('Lees de huisregels', huisregelsUrl, 'outline')}</div>
+        <div class="actions">${btn('Meer over aanmelden', 'contact.html#lid-worden')}<button type="button" class="button outline" data-modal-open="huisregels-modal">Lees de huisregels</button></div>
       </div>
-    </section>`
+    </section>
+    <dialog id="huisregels-modal" class="modal modal-pdf" aria-labelledby="huisregels-titel">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">VERENIGING VASTGOED NETWERK VELUWE</p>
+            <h2 id="huisregels-titel">Huisregels VNV</h2>
+          </div>
+          <button type="button" class="modal-close" data-modal-close aria-label="Sluit huisregels">&times;</button>
+        </div>
+        <div class="modal-body modal-body-pdf">
+          <div class="pdf-frame-wrap" data-pdf-src="${escapeHtml(huisregelsUrl)}#view=FitH"></div>
+        </div>
+        <div class="modal-foot modal-foot-split">
+          <div class="modal-foot-group">
+            <a class="button outline" href="${escapeHtml(huisregelsUrl)}" target="_blank" rel="noopener noreferrer">Open PDF</a>
+            <a class="button outline" href="${escapeHtml(huisregelsUrl)}" download="Huisregels-VNV-2024.pdf">Download PDF</a>
+          </div>
+          <button type="button" class="button primary" data-modal-close>Sluiten</button>
+        </div>
+      </div>
+    </dialog>`
 );
 
 const introDisciplineOptions = [...disciplines, 'Anders']

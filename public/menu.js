@@ -198,6 +198,17 @@
       const id = trigger.getAttribute('data-modal-open');
       const dialog = id ? document.getElementById(id) : null;
       if (dialog && typeof dialog.showModal === 'function') {
+        const pdfWrap = dialog.querySelector('[data-pdf-src]');
+        if (pdfWrap && !pdfWrap.querySelector('iframe')) {
+          const pdfSrc = pdfWrap.getAttribute('data-pdf-src');
+          if (pdfSrc && pdfSrc.startsWith('/assets/')) {
+            const iframe = document.createElement('iframe');
+            iframe.className = 'pdf-frame';
+            iframe.src = pdfSrc;
+            iframe.title = 'Huisregels Vastgoed Netwerk Veluwe';
+            pdfWrap.appendChild(iframe);
+          }
+        }
         lastModalTrigger = trigger;
         dialog.showModal();
       }
@@ -222,6 +233,62 @@
       }
     });
   });
+
+  const counters = Array.from(document.querySelectorAll('[data-count-to]'));
+  if (counters.length > 0) {
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const animateCounter = (el) => {
+      if (el.dataset.counted === 'true') return;
+      el.dataset.counted = 'true';
+
+      const target = Number(el.getAttribute('data-count-to'));
+      const start = Number(el.getAttribute('data-count-from') || '0');
+      const duration = Number(el.getAttribute('data-count-duration') || '1200');
+
+      if (!Number.isFinite(target) || prefersReducedMotion) {
+        el.textContent = String(target);
+        return;
+      }
+
+      const startTime = performance.now();
+      const step = (now) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(start + (target - start) * eased);
+        el.textContent = String(current);
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          el.textContent = String(target);
+        }
+      };
+
+      el.textContent = String(start);
+      window.requestAnimationFrame(step);
+    };
+
+    if ('IntersectionObserver' in window && !prefersReducedMotion) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              animateCounter(entry.target);
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.35 }
+      );
+      counters.forEach((el) => observer.observe(el));
+    } else {
+      counters.forEach(animateCounter);
+    }
+  }
 })();
+
 
 
