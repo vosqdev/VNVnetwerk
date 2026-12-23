@@ -1,4 +1,39 @@
 (() => {
+  const isEn = document.documentElement.lang === 'en';
+  const copy = isEn
+    ? {
+        menuOpen: 'Close',
+        menuClosed: 'Menu',
+        calHide: 'Hide calendar',
+        calShow: 'Show calendar on this page',
+        calTitle: 'Vastgoed Netwerk Veluwe Calendar',
+        errRequired: 'Please complete all required fields (*) before submitting.',
+        errEmail: 'Please enter a valid email address.',
+        sending: 'Sending...',
+        errNetlify: 'Submission failed. Please try again later or reach out by email.',
+        errGeneric: 'Could not submit your request. Please check your details and try again.',
+        errNetwork: 'Could not connect to the server. Please try again later.',
+        confirmText: (name) =>
+          `Thank you, ${name}. We have received your inquiry and will get in touch with you shortly.`,
+        pdfTitle: 'House Rules Vastgoed Netwerk Veluwe',
+      }
+    : {
+        menuOpen: 'Sluiten',
+        menuClosed: 'Menu',
+        calHide: 'Verberg agenda',
+        calShow: 'Toon agenda op deze pagina',
+        calTitle: 'Agenda van Vastgoed Netwerk Veluwe',
+        errRequired: 'Vul alle verplichte velden (*) in voordat je het formulier verstuurt.',
+        errEmail: 'Vul een geldig e-mailadres in.',
+        sending: 'Bezig met versturen...',
+        errNetlify: 'Het versturen is niet gelukt. Probeer het later nog eens of neem contact op via e-mail.',
+        errGeneric: 'Het versturen is niet gelukt. Controleer je invoer en probeer het opnieuw.',
+        errNetwork: 'Er kon geen verbinding worden gemaakt. Probeer het later nog eens.',
+        confirmText: (name) =>
+          `Bedankt, ${name}. We hebben je kennismakingsaanvraag ontvangen en nemen binnenkort contact met je op.`,
+        pdfTitle: 'Huisregels Vastgoed Netwerk Veluwe',
+      };
+
   const menuBtn = document.querySelector('.menu');
   const nav = document.getElementById('navigatie');
 
@@ -9,7 +44,7 @@
       menuBtn.setAttribute('aria-expanded', String(open));
       nav.classList.toggle('is-open', open);
       if (labelEl) {
-        labelEl.textContent = open ? 'Sluiten' : 'Menu';
+        labelEl.textContent = open ? copy.menuOpen : copy.menuClosed;
       }
     };
 
@@ -63,9 +98,7 @@
       const expanded = agendaBtn.getAttribute('aria-expanded') === 'true';
       const next = !expanded;
       agendaBtn.setAttribute('aria-expanded', String(next));
-      agendaBtn.textContent = next
-        ? 'Verberg agenda'
-        : 'Toon agenda op deze pagina';
+      agendaBtn.textContent = next ? copy.calHide : copy.calShow;
       agendaBox.classList.toggle('is-open', next);
 
       if (next && !loaded) {
@@ -78,7 +111,7 @@
               : baseUrl;
           const iframe = document.createElement('iframe');
           iframe.src = url;
-          iframe.title = 'Agenda van Vastgoed Netwerk Veluwe';
+          iframe.title = copy.calTitle;
           iframe.loading = 'lazy';
           iframe.referrerPolicy = 'no-referrer-when-downgrade';
           agendaBox.appendChild(iframe);
@@ -130,18 +163,18 @@
         !payload.email ||
         !payload.bericht
       ) {
-        showError('Vul alle verplichte velden (*) in voordat je het formulier verstuurt.');
+        showError(copy.errRequired);
         return;
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
-        showError('Vul een geldig e-mailadres in.');
+        showError(copy.errEmail);
         return;
       }
 
       submitBtn.disabled = true;
       const originalLabel = submitBtn.textContent;
-      submitBtn.textContent = 'Bezig met versturen...';
+      submitBtn.textContent = copy.sending;
 
       try {
         let result = null;
@@ -167,9 +200,7 @@
             body: encoded,
           });
           if (!netlifyResponse.ok) {
-            showError(
-              'Het versturen is niet gelukt. Probeer het later nog eens of neem contact op via e-mail.'
-            );
+            showError(copy.errNetlify);
             return;
           }
           result = {
@@ -181,9 +212,7 @@
         } else {
           result = await response.json().catch(() => ({}));
           if (!response.ok || !result.ok) {
-            showError(
-              result.error || 'Het versturen is niet gelukt. Controleer je invoer en probeer het opnieuw.'
-            );
+            showError(result.error || copy.errGeneric);
             return;
           }
         }
@@ -194,7 +223,7 @@
         const typeEl = document.getElementById('bevestiging-type');
 
         if (textEl) {
-          textEl.textContent = `Bedankt, ${result.naam}. We hebben je kennismakingsaanvraag ontvangen en nemen binnenkort contact met je op.`;
+          textEl.textContent = copy.confirmText(result.naam);
         }
         if (nameEl) nameEl.textContent = result.naam;
         if (orgEl) orgEl.textContent = result.organisatie;
@@ -204,7 +233,7 @@
         confirmBox.hidden = false;
         confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } catch {
-        showError('Er kon geen verbinding worden gemaakt. Probeer het later nog eens.');
+        showError(copy.errNetwork);
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = originalLabel;
@@ -235,7 +264,7 @@
             const iframe = document.createElement('iframe');
             iframe.className = 'pdf-frame';
             iframe.src = pdfSrc;
-            iframe.title = 'Huisregels Vastgoed Netwerk Veluwe';
+            iframe.title = copy.pdfTitle;
             pdfWrap.appendChild(iframe);
           }
         }

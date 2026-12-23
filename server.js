@@ -17,12 +17,22 @@ const ALLOWED_DISCIPLINES = new Set([
   'Corporaties en gemeenten',
   'Juridische dienstverlening',
   'Anders',
+  'Design & consultancy',
+  'Construction & development',
+  'Management & investment',
+  'Brokerage & financing',
+  'Housing associations & municipalities',
+  'Legal services',
+  'Other',
 ]);
 
 const ALLOWED_TYPES = new Set([
   'Introducé bij een bijeenkomst',
   'Een vraag aan het bestuur over / voor de VNV',
   'Vraag over het lidmaatschap',
+  'Join an event as a guest',
+  'A question for the board about / for VNV',
+  'Question about membership',
 ]);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -175,6 +185,21 @@ app.get('/', (_req, res) => {
 
 app.get('/index.html', (_req, res) => {
   return res.redirect(302, '/');
+});
+
+app.get('/en', (req, res) => {
+  if (req.path === '/en') {
+    return res.redirect(301, '/en/');
+  }
+  const enIndexPath = join(DIST, 'en', 'index.html');
+  if (existsSync(enIndexPath)) {
+    return res.sendFile(enIndexPath);
+  }
+  return res.redirect(302, '/');
+});
+
+app.get('/en/index.html', (_req, res) => {
+  return res.redirect(302, '/en/');
 });
 
 app.use(

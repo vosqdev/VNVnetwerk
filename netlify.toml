@@ -18,6 +18,11 @@
   status = 301
 
 [[redirects]]
+  from = "/en/index.html"
+  to = "/en/"
+  status = 301
+
+[[redirects]]
   from = "/*"
   to = "/"
   status = 302

@@ -20,13 +20,24 @@ const joinUrl = 'https://form.jotform.com/242741981378366';
 const calUrl =
   'https://calendar.google.com/calendar/embed?height=600&wkst=1&ctz=Europe%2FAmsterdam&showPrint=0&src=dmFzdGdvZWRuZXR3ZXJrdmVsdXdlQGdtYWlsLmNvbQ&src=bmwuZHV0Y2gjaG9saWRheUBncm91cC52LmNhbGVuZGFyLmdvb2dsZS5jb20&color=%23039BE5&color=%230B8043';
 
-const nav = [
-  ['/', 'Home'],
-  ['over-vnv.html', 'Over VNV'],
-  ['activiteiten.html', 'Activiteiten'],
-  ['deelnemers.html', 'Deelnemers'],
-  ['contact.html', 'Contact'],
-];
+const navByLang = {
+  nl: [
+    ['/', 'Home'],
+    ['/over-vnv.html', 'Over VNV'],
+    ['/activiteiten.html', 'Activiteiten'],
+    ['/deelnemers.html', 'Deelnemers'],
+    ['/contact.html', 'Contact'],
+  ],
+  en: [
+    ['/en/', 'Home'],
+    ['/en/over-vnv.html', 'About VNV'],
+    ['/en/activiteiten.html', 'Activities'],
+    ['/en/deelnemers.html', 'Members'],
+    ['/en/contact.html', 'Contact'],
+  ],
+};
+
+const globeSvg = `<svg class="lang-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a13 13 0 0 1 0 18a13 13 0 0 1 0-18"/></svg>`;
 
 const logo =
   '<img src="/assets/aistudio/logo-vnv-3_84144dd7.png" width="50" height="53" alt=""><span>Vastgoed Netwerk<strong>Veluwe</strong></span>';
@@ -51,13 +62,32 @@ function img(name, alt, attrs = 'loading="lazy"') {
   return `<img src="${src}" alt="${escapeHtml(alt)}" ${attrs}>`;
 }
 
-function page(file, title, desc, main) {
+function page(file, title, desc, main, lang = 'nl') {
+  const isEn = lang === 'en';
   const fullTitle =
     file === 'index.html'
       ? `Vastgoed Netwerk Veluwe — ${title}`
       : `${title} — Vastgoed Netwerk Veluwe`;
-  const pagePath = file === 'index.html' ? '/' : `/${file}`;
+  const nlPath = file === 'index.html' ? '/' : `/${file}`;
+  const enPath = file === 'index.html' ? '/en/' : `/en/${file}`;
+  const pagePath = isEn ? enPath : nlPath;
   const canonicalUrl = `${siteUrl}${pagePath}`;
+  const altNlUrl = `${siteUrl}${nlPath}`;
+  const altEnUrl = `${siteUrl}${enPath}`;
+  const switchHref = isEn ? nlPath : enPath;
+  const otherLang = isEn ? 'nl' : 'en';
+  const otherLangLabel = isEn ? 'NL' : 'EN';
+  const switchTitle = isEn ? 'Nederlandse versie' : 'English version';
+  const switchAria = isEn ? 'Schakel naar Nederlands' : 'Switch to English';
+  const homeHref = isEn ? '/en/' : '/';
+  const joinCtaHref = isEn ? '/en/contact.html#lid-worden' : '/contact.html#lid-worden';
+  const joinCtaLabel = isEn ? 'Join VNV' : 'Lid worden';
+  const locale = isEn ? 'en_US' : 'nl_NL';
+  const langTag = isEn ? 'en-US' : 'nl-NL';
+  const altOgText = isEn
+    ? 'Vastgoed Netwerk Veluwe — The real estate network of the Northwest Veluwe'
+    : ogImageAlt;
+
   const structuredData = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
@@ -90,7 +120,7 @@ function page(file, title, desc, main) {
         '@id': `${siteUrl}/#website`,
         url: `${siteUrl}/`,
         name: 'Vastgoed Netwerk Veluwe',
-        inLanguage: 'nl-NL',
+        inLanguage: ['nl-NL', 'en-US'],
         publisher: { '@id': `${siteUrl}/#organization` },
       },
       {
@@ -99,7 +129,7 @@ function page(file, title, desc, main) {
         url: canonicalUrl,
         name: fullTitle,
         description: desc,
-        inLanguage: 'nl-NL',
+        inLanguage: langTag,
         isPartOf: { '@id': `${siteUrl}/#website` },
         primaryImageOfPage: {
           '@type': 'ImageObject',
@@ -111,15 +141,65 @@ function page(file, title, desc, main) {
     ],
   }).replaceAll('<', '\\u003c');
 
-  const links = nav
+  const navItems = navByLang[lang] || navByLang.nl;
+  const links = navItems
     .map(([href, label]) => {
-      const isCurrent = (href === '/' && file === 'index.html') || href === file;
+      const isCurrent = href === pagePath;
       return `<a href="${href}"${isCurrent ? ' aria-current="page"' : ''}>${label}</a>`;
     })
     .join('');
 
+  const ui = isEn
+    ? {
+        skip: 'Skip to content',
+        homeAria: 'Vastgoed Netwerk Veluwe, homepage',
+        navAria: 'Main navigation',
+        footTagline: 'The network for real estate professionals in the Northwest Veluwe.',
+        footExplore: 'Explore the network',
+        footAbout: 'About VNV',
+        footActivities: 'Activities',
+        footMembers: 'Members',
+        footStay: 'Get in touch',
+        footContact: 'Contact & membership',
+        footNews: 'News',
+        footPrivacy: 'Privacy & disclaimer',
+        modalCloseAria: 'Close pop-up',
+        modalCloseBtn: 'Close',
+        modalBody: `
+        <p>To access certain parts of this website, users may be asked to provide personal and/or company details, such as name and contact information. Such data will be treated confidentially by VNV at all times and processed solely in connection with the relationship with VNV. VNV will not share user data with third parties unless necessary to provide services or products requested by the user, in which case those third parties are not permitted to use the data for any other purpose.</p>
+        <p>When visiting websites on the internet, technical information such as IP address, operating system, and browser type is automatically exchanged between computers and servers. This information is available to website administrators and may be used solely to improve the quality and accessibility of the website, after which it is removed.</p>
+        <p>Cookies are small text files placed on a visitor’s device by a webpage to remember preferences or improve site performance. Insofar as VNV uses such cookies, they serve solely to make our website function efficiently and not to track individual browsing behavior.</p>
+        <p>The VNV website contains links to external websites outside the VNV domain for informational purposes only. Neither VNV nor the administrator of this website is responsible or liable for the content or privacy practices of external websites.</p>
+        <h3>Disclaimer</h3>
+        <p>Although VNV and the administrator of this website take the utmost care to ensure the reliability and accuracy of the published information, inaccuracies may occur. Neither VNV nor the administrator of this website is responsible or liable for any consequences arising from the use of the information provided, nor for any damage resulting from inaccuracies, omissions, technical failures, or issues inherent to distributing information over the internet. No rights can be derived from the information presented on this website.</p>`,
+      }
+    : {
+        skip: 'Naar inhoud',
+        homeAria: 'Vastgoed Netwerk Veluwe, homepage',
+        navAria: 'Hoofdnavigatie',
+        footTagline: 'Het netwerk voor vastgoedprofessionals op de Noordwest-Veluwe.',
+        footExplore: 'Ontdek het netwerk',
+        footAbout: 'Over VNV',
+        footActivities: 'Activiteiten',
+        footMembers: 'Deelnemers',
+        footStay: 'Blijf in contact',
+        footContact: 'Contact en lidmaatschap',
+        footNews: 'Nieuws',
+        footPrivacy: 'Privacy en disclaimer',
+        modalCloseAria: 'Sluit pop-up',
+        modalCloseBtn: 'Sluiten',
+        modalBody: `
+        <p>Om toegang te krijgen tot bepaalde onderdelen van deze website, kan de gebruiker worden gevraagd om persoonlijke en/of bedrijfsgegevens op te geven, zoals naam en adres. Dergelijke gegevens zullen door VNV te allen tijde vertrouwelijk worden behandeld en alleen ten behoeve van de relatie met VNV worden verwerkt. VNV zal de gegevens van de gebruikers niet aan derden verstrekken, tenzij dit noodzakelijk is voor het leveren van de door de gebruikers bestelde diensten en/of producten. In dergelijk gevallen zijn deze derden niet gerechtigd de gegevens voor enig ander doel te gebruiken dan in verband met het leveren van de door de gebruikers bestelde diensten en/of producten.</p>
+        <p>Hoewel niet iedere gebruiker zich er wellicht van bewust is, wordt door uw aanwezigheid op het Internet tussen uw computer en andere computersystemen continu informatie uitgewisseld, zoals IP-nummer, type besturingssysteem, type internetbrowser, etc. Bij beheerders van de computersystemen en websites is deze informatie beschikbaar en kan die informatie worden gebruikt om kwaliteit en toegankelijkheid van de betreffende website te verbeteren. Voorzover onze beheerder dergelijke gegevens gebruikt, worden deze gegevens louter en alleen ten behoeve van het verbeteren van onze website gebruikt en zal de informatie na gebruik worden verwijderd.</p>
+        <p>Cookies zijn kleine tekstbestanden die automatisch door een bezochte internetpagina op de computer van een bezoeker worden geplaatst. In deze cookies kunnen bijvoorbeeld de voorkeuren van de bezoeker worden vastgelegd, zodat de internetpagina bij een volgend bezoek automatisch aan deze voorkeuren kan worden aangepast. Ook kunnen (tijdelijke) cookies worden gebruikt om de werking van een internetpagina te verbeteren. Voor zover VNV dergelijke cookies gebruikt, zijn deze bedoeld om onze website efficiënter te laten werken en niet om gegevens over het individuele internetgebruik te verzamelen.</p>
+        <p>De website van VNV bevat links naar andere websites die buiten het VNV domein liggen. Deze links zijn slechts opgenomen ter informatie aan de gebruikers van onze site. Noch VNV, noch de beheerder van deze website is verantwoordelijk en/of aansprakelijk voor de inhoud van de andere websites, noch voor de privacybescherming op die sites.</p>
+        <h3>Disclaimer</h3>
+        <p>Ondanks het feit dat VNV en de beheerder van deze website de uiterste zorg besteden aan de betrouwbaarheid en de actualiteit van de gegevens, kunnen hierin onjuistheden voorkomen. Noch VNV, noch de beheerder van deze website is verantwoordelijk of aansprakelijk voor de gevolgen van het overnemen of gebruiken van de verstrekte informatie. VNV en de beheerder zijn evenmin verantwoordelijk of aansprakelijk voor schade als gevolg van onjuistheden, onvolledigheden, problemen veroorzaakt door of inherent aan het verspreiden van informatie via Internet alsmede als gevolg van technische storingen. Aan de gepresenteerde informatie kunnen géén rechten worden ontleend.</p>`,
+      };
+
+  const prefix = isEn ? '/en' : '';
   const html = `<!doctype html>
-<html lang="nl">
+<html lang="${lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -128,8 +208,11 @@ function page(file, title, desc, main) {
   <title>${escapeHtml(fullTitle)}</title>
   <meta name="description" content="${escapeHtml(desc)}">
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
+  <link rel="alternate" hreflang="nl" href="${escapeHtml(altNlUrl)}">
+  <link rel="alternate" hreflang="en" href="${escapeHtml(altEnUrl)}">
+  <link rel="alternate" hreflang="x-default" href="${escapeHtml(altNlUrl)}">
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="nl_NL">
+  <meta property="og:locale" content="${locale}">
   <meta property="og:site_name" content="Vastgoed Netwerk Veluwe">
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
   <meta property="og:title" content="${escapeHtml(fullTitle)}">
@@ -139,12 +222,12 @@ function page(file, title, desc, main) {
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}">
+  <meta property="og:image:alt" content="${escapeHtml(altOgText)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtml(fullTitle)}">
   <meta name="twitter:description" content="${escapeHtml(desc)}">
   <meta name="twitter:image" content="${escapeHtml(ogImageUrl)}">
-  <meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}">
+  <meta name="twitter:image:alt" content="${escapeHtml(altOgText)}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/aistudio/logo-vnv-3_84144dd7.png" type="image/png" sizes="258x275">
   <link rel="apple-touch-icon" href="/assets/aistudio/logo-vnv-3_84144dd7.png">
@@ -156,37 +239,37 @@ function page(file, title, desc, main) {
   <script defer src="/menu.js"></script>
 </head>
 <body>
-  <a class="skip" href="#inhoud">Naar inhoud</a>
+  <a class="skip" href="#inhoud">${ui.skip}</a>
   <header class="mast">
     <div class="shell bar glass">
-      <a class="brand" href="/" aria-label="Vastgoed Netwerk Veluwe, homepage">${logo}</a>
+      <a class="brand" href="${homeHref}" aria-label="${ui.homeAria}">${logo}</a>
       <button type="button" class="menu" aria-expanded="false" aria-controls="navigatie"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="menu-label">Menu</span></button>
-      <nav id="navigatie" aria-label="Hoofdnavigatie">${links}<a class="button primary nav-cta" href="contact.html#lid-worden">Lid worden</a></nav>
+      <nav id="navigatie" aria-label="${ui.navAria}">${links}<div class="nav-cta-row"><a class="button primary nav-cta" href="${joinCtaHref}">${joinCtaLabel}</a><a class="lang-switch" href="${switchHref}" hreflang="${otherLang}" lang="${otherLang}" aria-label="${switchAria}" title="${switchTitle}">${globeSvg}<span>${otherLangLabel}</span></a></div></nav>
     </div>
   </header>
   <main id="inhoud">${main}</main>
   <footer>
     <div class="shell foot">
       <div>
-        <a class="brand" href="/">${logo}</a>
-        <p>Het netwerk voor vastgoedprofessionals op de Noordwest-Veluwe.</p>
+        <a class="brand" href="${homeHref}">${logo}</a>
+        <p>${ui.footTagline}</p>
       </div>
       <div>
-        <h2>Ontdek het netwerk</h2>
-        <a href="over-vnv.html">Over VNV</a>
-        <a href="activiteiten.html">Activiteiten</a>
-        <a href="deelnemers.html">Deelnemers</a>
+        <h2>${ui.footExplore}</h2>
+        <a href="${prefix}/over-vnv.html">${ui.footAbout}</a>
+        <a href="${prefix}/activiteiten.html">${ui.footActivities}</a>
+        <a href="${prefix}/deelnemers.html">${ui.footMembers}</a>
       </div>
       <div>
-        <h2>Blijf in contact</h2>
-        <a href="contact.html">Contact en lidmaatschap</a>
+        <h2>${ui.footStay}</h2>
+        <a href="${prefix}/contact.html">${ui.footContact}</a>
         <a href="https://www.linkedin.com/company/vastgoed-netwerk-veluwe/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="${origin}/nieuws.html" target="_blank" rel="noopener noreferrer">Nieuws</a>
+        <a href="${origin}/nieuws.html" target="_blank" rel="noopener noreferrer">${ui.footNews}</a>
       </div>
     </div>
     <div class="shell footnotes">
       <small>&copy; 2026 Vastgoed Netwerk Veluwe | Design VOVON</small>
-      <button type="button" class="footnote-trigger" data-modal-open="disclaimer-modal">Privacy en disclaimer</button>
+      <button type="button" class="footnote-trigger" data-modal-open="disclaimer-modal">${ui.footPrivacy}</button>
     </div>
   </footer>
   <dialog id="disclaimer-modal" class="modal" aria-labelledby="disclaimer-titel">
@@ -196,18 +279,12 @@ function page(file, title, desc, main) {
           <p class="eyebrow">VASTGOED NETWERK VELUWE</p>
           <h2 id="disclaimer-titel">Privacy &amp; Disclaimer</h2>
         </div>
-        <button type="button" class="modal-close" data-modal-close aria-label="Sluit pop-up">&times;</button>
+        <button type="button" class="modal-close" data-modal-close aria-label="${ui.modalCloseAria}">&times;</button>
       </div>
-      <div class="modal-body">
-        <p>Om toegang te krijgen tot bepaalde onderdelen van deze website, kan de gebruiker worden gevraagd om persoonlijke en/of bedrijfsgegevens op te geven, zoals naam en adres. Dergelijke gegevens zullen door VNV te allen tijde vertrouwelijk worden behandeld en alleen ten behoeve van de relatie met VNV worden verwerkt. VNV zal de gegevens van de gebruikers niet aan derden verstrekken, tenzij dit noodzakelijk is voor het leveren van de door de gebruikers bestelde diensten en/of producten. In dergelijk gevallen zijn deze derden niet gerechtigd de gegevens voor enig ander doel te gebruiken dan in verband met het leveren van de door de gebruikers bestelde diensten en/of producten.</p>
-        <p>Hoewel niet iedere gebruiker zich er wellicht van bewust is, wordt door uw aanwezigheid op het Internet tussen uw computer en andere computersystemen continu informatie uitgewisseld, zoals IP-nummer, type besturingssysteem, type internetbrowser, etc. Bij beheerders van de computersystemen en websites is deze informatie beschikbaar en kan die informatie worden gebruikt om kwaliteit en toegankelijkheid van de betreffende website te verbeteren. Voorzover onze beheerder dergelijke gegevens gebruikt, worden deze gegevens louter en alleen ten behoeve van het verbeteren van onze website gebruikt en zal de informatie na gebruik worden verwijderd.</p>
-        <p>Cookies zijn kleine tekstbestanden die automatisch door een bezochte internetpagina op de computer van een bezoeker worden geplaatst. In deze cookies kunnen bijvoorbeeld de voorkeuren van de bezoeker worden vastgelegd, zodat de internetpagina bij een volgend bezoek automatisch aan deze voorkeuren kan worden aangepast. Ook kunnen (tijdelijke) cookies worden gebruikt om de werking van een internetpagina te verbeteren. Voor zover VNV dergelijke cookies gebruikt, zijn deze bedoeld om onze website efficiënter te laten werken en niet om gegevens over het individuele internetgebruik te verzamelen.</p>
-        <p>De website van VNV bevat links naar andere websites die buiten het VNV domein liggen. Deze links zijn slechts opgenomen ter informatie aan de gebruikers van onze site. Noch VNV, noch de beheerder van deze website is verantwoordelijk en/of aansprakelijk voor de inhoud van de andere websites, noch voor de privacybescherming op die sites.</p>
-        <h3>Disclaimer</h3>
-        <p>Ondanks het feit dat VNV en de beheerder van deze website de uiterste zorg besteden aan de betrouwbaarheid en de actualiteit van de gegevens, kunnen hierin onjuistheden voorkomen. Noch VNV, noch de beheerder van deze website is verantwoordelijk of aansprakelijk voor de gevolgen van het overnemen of gebruiken van de verstrekte informatie. VNV en de beheerder zijn evenmin verantwoordelijk of aansprakelijk voor schade als gevolg van onjuistheden, onvolledigheden, problemen veroorzaakt door of inherent aan het verspreiden van informatie via Internet alsmede als gevolg van technische storingen. Aan de gepresenteerde informatie kunnen géén rechten worden ontleend.</p>
+      <div class="modal-body">${ui.modalBody}
       </div>
       <div class="modal-foot">
-        <button type="button" class="button primary" data-modal-close>Sluiten</button>
+        <button type="button" class="button primary" data-modal-close>${ui.modalCloseBtn}</button>
       </div>
     </div>
   </dialog>
@@ -215,7 +292,9 @@ function page(file, title, desc, main) {
 </html>
 `;
 
-  writeFileSync(join(DIST, file), html, 'utf-8');
+  const outPath = isEn ? join(DIST, 'en', file) : join(DIST, file);
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, html, 'utf-8');
 }
 
 function intro(label, h, body, media = 'veluwe.jpg', pos = 'center') {
@@ -730,6 +809,406 @@ page(
     </section>`
 );
 
+/* English version (/en/) */
+const eventsEn = [
+  [
+    '/assets/aistudio/photo-2023-12-07-22-39-45_orig_7a6b1bb8.jpg',
+    'VNV members during a company visit',
+    'Company visits',
+    'Go behind the scenes at member companies. See how peers work in practice and spark meaningful conversations.',
+  ],
+  [
+    '/assets/aistudio/photo-2024-02-16-12-26-55_orig_d516153f.jpg',
+    'VNV members gathering informally',
+    'Networking events',
+    'Connect over drinks and focused plenary sessions where knowledge sharing and personal relationships come together.',
+  ],
+  [
+    '/assets/aistudio/photo-2024-05-29-21-58-48-2_orig_ab2fd762.jpg',
+    'VNV members visiting a regional project',
+    'Project visits',
+    'Explore active development and construction sites across the Northwest Veluwe and learn directly from the teams behind them.',
+  ],
+];
+
+const cardsEn = eventsEn
+  .map(
+    ([src, alt, title, text]) =>
+      `<article class="card glass">${img(src, alt)}<div class="card-copy"><h3>${title}</h3><p>${text}</p></div></article>`
+  )
+  .join('');
+
+page(
+  'index.html',
+  'Real Estate Network Northwest Veluwe',
+  'Vastgoed Netwerk Veluwe is the real estate network of the Northwest Veluwe. Connect with peers across 9 municipalities and 51 companies at events and project visits.',
+  `
+  <section class="hero">
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">VASTGOED NETWERK VELUWE</p>
+        <h1>The real estate club<br>of the Veluwe<span>.</span></h1>
+        <p>Connect with regional real estate peers. Exchange experience across development, construction, asset management, and investment.</p>
+        <div class="actions">${btn('Explore activities', '/en/activiteiten.html', 'light')}${btn('Join VNV', '/en/contact.html#lid-worden', 'ghost')}</div>
+      </div>
+      <aside class="hero-aside glass-dark">
+        <p class="eyebrow">NORTHWEST VELUWE</p>
+        <h2>Where real estate leaders meet</h2>
+        <p>From behind-the-scenes site visits to engaging conversations around the table.</p>
+        <a class="inline" href="/en/over-vnv.html">Get to know VNV</a>
+      </aside>
+    </div>
+  </section>
+  <section class="section gatherings">
+    <div class="shell">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">ON LOCATION &amp; AROUND THE TABLE</p>
+          <h2>Our gatherings</h2>
+        </div>
+        <p>We meet at companies and development sites across the Veluwe — building lasting connections while seeing regional real estate up close.</p>
+      </div>
+      <div class="cards">${cardsEn}</div>
+    </div>
+  </section>
+  ${split(
+    'ABOUT THE NETWORK',
+    'Shaping the Veluwe together',
+    'Grid congestion, housing affordability, and climate adaptation affect many real estate projects simultaneously. Within VNV, principals and partners share their approaches across disciplines.',
+    '/assets/aistudio/photo-2024-05-29-21-58-06_orig_ff7bdd40.jpg',
+    'Real estate professionals gathering on location in the Veluwe',
+    btn('More about VNV', '/en/over-vnv.html')
+  )}
+  <section class="join">
+    <div class="shell join-inner glass-dark">
+      <div>
+        <p class="eyebrow">VASTGOED NETWERK VELUWE</p>
+        <h2>Join the network</h2>
+        <p>Active in real estate in the Northwest Veluwe? Apply for membership or get in touch for an informal introduction.</p>
+      </div>
+      <div class="actions">${btn('Join VNV', '/en/contact.html#lid-worden', 'light')}${btn('Get introduced first', '/en/contact.html#kennismaken', 'ghost')}</div>
+    </div>
+  </section>`,
+  'en'
+);
+
+const boardEn = [
+  ['Patrick Vos', 'Chair', '/assets/aistudio/patrick_orig_241c3605.jpeg'],
+  ['Bert Vinke', 'Secretary', '/assets/aistudio/bert_orig_1cc6a1d1.jpeg'],
+  ['Corstiaan Schuld', 'Treasurer', '/assets/aistudio/corstiaan_orig_d8b8f661.jpeg'],
+  ['Niels Orij', 'Committee Member', '/assets/aistudio/niels_orig_bcef2100.jpeg'],
+  ['Harry Frens', 'Committee Member', '/assets/aistudio/harry_orig_02a83824.jpg'],
+];
+
+const membersEn = boardEn
+  .map(
+    ([name, role, photo]) =>
+      `<article class="person glass">${img(photo, 'Portrait of ' + name)}<h3>${name}</h3><p>${role}</p></article>`
+  )
+  .join('');
+
+page(
+  'over-vnv.html',
+  'About VNV',
+  'Learn about Association Vastgoed Netwerk Veluwe, our 9 Veluwe municipalities, the board, and our membership criteria.',
+  intro(
+    'ABOUT VNV',
+    'A network you also meet beyond the boardroom table.',
+    'VNV brings together real estate professionals active across the Northwest Veluwe.',
+    'samen.jpg'
+  ) +
+    split(
+      'THE ASSOCIATION',
+      'Regional knowledge, shared regionally',
+      'The initiative started in 2023 and the association was formally founded in 2024. We organize at least four gatherings each year where members exchange insights and connections across disciplines.',
+      'regio.svg',
+      'Map of the VNV Network region',
+      btn('View membership', '/en/deelnemers.html'),
+      'map-section'
+    ) +
+    `<section class="section gatherings"><div class="shell"><div class="section-head"><div><p class="eyebrow">ORGANIZATION</p><h2>The board</h2></div></div><div class="people">${membersEn}</div><div class="board-mission glass"><p><strong>Our goal?</strong> Strengthening and expanding real estate network connections across the Veluwe! Clients and contractors come together in a vibrant network where new members are always welcome. We organize at least four meetings per year, often hosted together with our members, alongside networking drinks you won’t want to miss. Join us and be inspired and motivated by like-minded professionals!</p></div></div></section>` +
+    `<section class="section membership-section" id="lidmaatschap-vnv">
+      <div class="shell membership-card glass-dark">
+        <div class="membership-copy">
+          <p class="eyebrow">CRITERIA &amp; ADMISSION</p>
+          <h2>VNV Membership</h2>
+          <p>We welcome both seasoned professionals and emerging talent to foster a balanced network. For membership, we apply the following <strong>minimum</strong> criteria; members are expected to:</p>
+          <ul class="criteria-list">
+            <li>Be active in the real estate sector in the Northwest Veluwe region;</li>
+            <li>Represent an organization at executive, policy, or management level;</li>
+            <li>Have demonstrable experience and a strong reputation in the real estate sector;</li>
+            <li>In principle represent one member per organization, depending on company size and structure;</li>
+            <li>Be actively employed or engaged in working life;</li>
+            <li>Belong to one of our target sectors: contractors, consultants, design (architects, urban planners, structural engineers), investors, housing associations (including healthcare), financiers, municipalities, legal advisors (lawyers / notaries / tax advisors), brokers, developers, and property managers;</li>
+            <li>Contribute to a healthy balance across the various real estate disciplines;</li>
+            <li>Participate actively to keep the network vibrant by attending at least 60% of meetings.</li>
+          </ul>
+          <p>The association’s board is supported by an admissions committee when admitting new members. This committee evaluates applications and advises the board based on established criteria to safeguard the cohesion, culture, and quality of our association.</p>
+          <div class="actions">${btn('Join VNV', '/en/contact.html#lid-worden', 'light')}${btn('Get introduced first', '/en/contact.html#kennismaken', 'ghost')}</div>
+        </div>
+        <div class="membership-media">
+          <div class="photo membership-photo">${img('/assets/aistudio/Gemini_Generated_Image_02e006a7_4e79a76d.png', 'Vastgoed Netwerk Veluwe emblem')}</div>
+          <figure class="photo membership-moment">${img('/assets/aistudio/bestuur_7b67f41c.jpg', 'Founding deed signing of Association Vastgoed Netwerk Veluwe by the board')}</figure>
+        </div>
+      </div>
+    </section>`,
+  'en'
+);
+
+page(
+  'activiteiten.html',
+  'Activities',
+  'View the VNV calendar featuring company visits, project tours, and networking gatherings for real estate professionals in the Northwest Veluwe.',
+  intro(
+    'ACTIVITIES',
+    'Meet each other on location.',
+    'From company and project visits to candid conversations around the table with peers.',
+    '/assets/aistudio/photo-2024-05-29-21-58-48-2_orig_ab2fd762.jpg'
+  ) +
+    `<section class="section gatherings">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">UPCOMING</p>
+            <h2>The VNV calendar</h2>
+          </div>
+          <p>The live schedule is pulled directly from our public VNV calendar so you can stay up to date on upcoming gatherings.</p>
+        </div>
+        <section class="calendar glass">
+          <div class="actions">
+            <button id="agenda-knop" class="button primary" type="button" hidden aria-expanded="false" aria-controls="agenda-inhoud">Show calendar on this page</button>
+          </div>
+          <div id="agenda-inhoud" data-url="${escapeHtml(calUrl)}"></div>
+        </section>
+        <div class="cards">${cardsEn}</div>
+      </div>
+    </section>`,
+  'en'
+);
+
+const disciplinesEn = [
+  'Design & consultancy',
+  'Construction & development',
+  'Management & investment',
+  'Brokerage & financing',
+  'Housing associations & municipalities',
+  'Legal services',
+];
+
+page(
+  'deelnemers.html',
+  'Members',
+  'Discover the 51 companies and real estate disciplines represented in Vastgoed Netwerk Veluwe, explore member logos, and read our house rules.',
+  intro(
+    'MEMBERS',
+    'Diverse disciplines. One region.',
+    'Our network brings together professionals spanning every link in the real estate value chain.',
+    '/assets/aistudio/Scherm_afbeelding_2026-12-23_om_12.16.00_9313997f.png',
+    'center 62%'
+  ) +
+    `<section class="section gatherings">
+      <div class="shell split">
+        <div>
+          <p class="eyebrow">MEET YOUR PEERS</p>
+          <h2>A broad real estate network</h2>
+          <p>VNV strives for a healthy mix across disciplines, from architecture and development to asset management.</p>
+          <ul class="tags">${disciplinesEn.map((x) => `<li>${x}</li>`).join('')}</ul>
+          ${btn('Join VNV', '/en/contact.html#lid-worden')}
+        </div>
+        <div class="photo art">${img('/assets/aistudio/photo-2024-05-29-21-58-06_orig_ff7bdd40.jpg', 'Group photo of Vastgoed Netwerk Veluwe members on location')}</div>
+      </div>
+    </section>
+    <section class="section stats-section" aria-label="Key figures Vastgoed Netwerk Veluwe">
+      <div class="shell stats-card glass-dark">
+        <div class="stats-head">
+          <p class="eyebrow">VASTGOED NETWERK VELUWE</p>
+          <h2>The network in numbers</h2>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <p class="stat-kicker">Our members are active in</p>
+            <strong class="stat-value" data-count-from="0" data-count-to="9" data-count-duration="1100">9</strong>
+            <p class="stat-label">Veluwe municipalities</p>
+          </div>
+          <div class="stat-item">
+            <p class="stat-kicker">Our members represent</p>
+            <strong class="stat-value" data-count-from="0" data-count-to="51" data-count-duration="1400">51</strong>
+            <p class="stat-label">Companies</p>
+          </div>
+          <div class="stat-item">
+            <p class="stat-kicker">Our network has been active since</p>
+            <strong class="stat-value" data-count-from="2000" data-count-to="2024" data-count-duration="1250">2024</strong>
+            <p class="stat-label">Across the Veluwe</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section logos-section" aria-label="Participating member companies">
+      <div class="shell">
+        <div class="logos-head">
+          <p class="eyebrow">MEMBER SHOWCASE</p>
+          <h2>Participating companies</h2>
+          <p>A selection of the organizations and real estate professionals active within Vastgoed Netwerk Veluwe.</p>
+        </div>
+      </div>
+      <div class="logo-marquee" role="region" aria-label="Logos of participating companies">
+        <div class="logo-track">
+          ${renderLogoGroup(false)}
+          ${renderLogoGroup(true)}
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="shell policy glass">
+        <p class="eyebrow">MEMBERSHIP</p>
+        <h2>Who is VNV for?</h2>
+        <p>For real estate professionals active in the Northwest Veluwe who represent their organization at executive, policy, or organizational level. Members are expected to attend at least 60% of meetings. The admissions committee supports the board in reviewing new applications.</p>
+        <div class="actions">${btn('More about applying', '/en/contact.html#lid-worden')}<button type="button" class="button outline" data-modal-open="huisregels-modal">Read house rules (NL PDF)</button></div>
+      </div>
+    </section>
+    <dialog id="huisregels-modal" class="modal modal-pdf" aria-labelledby="huisregels-titel">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">ASSOCIATION VASTGOED NETWERK VELUWE</p>
+            <h2 id="huisregels-titel">House Rules VNV</h2>
+          </div>
+          <button type="button" class="modal-close" data-modal-close aria-label="Close house rules">&times;</button>
+        </div>
+        <div class="modal-body modal-body-pdf">
+          <div class="pdf-frame-wrap" data-pdf-src="${escapeHtml(huisregelsUrl)}#view=FitH"></div>
+        </div>
+        <div class="modal-foot modal-foot-split">
+          <div class="modal-foot-group">
+            <a class="button outline" href="${escapeHtml(huisregelsUrl)}" target="_blank" rel="noopener noreferrer">Open PDF</a>
+            <a class="button outline" href="${escapeHtml(huisregelsUrl)}" download="Huisregels-VNV-2024.pdf">Download PDF</a>
+          </div>
+          <button type="button" class="button primary" data-modal-close>Close</button>
+        </div>
+      </div>
+    </dialog>`,
+  'en'
+);
+
+const introDisciplineOptionsEn = [...disciplinesEn, 'Other']
+  .map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`)
+  .join('');
+
+page(
+  'contact.html',
+  'Contact',
+  'Want to get introduced, attend an event as a guest, ask the board a question, or apply for membership at Vastgoed Netwerk Veluwe? Get in touch.',
+  intro(
+    'CONTACT',
+    'Let’s get acquainted.',
+    'Would you like to join an event as a guest, ask the board a question, or become a member?',
+    'bezoek.jpg'
+  ) +
+    `<section class="section gatherings">
+      <div class="shell contact-layout">
+        <article class="policy glass" id="kennismaken">
+          <p class="eyebrow">INTRODUCTION FORM</p>
+          <h2>Get introduced first</h2>
+          <p>Working in real estate in the Northwest Veluwe and interested in experiencing an event or asking the board a question? Leave your details below.</p>
+          <form id="kennismaking-form" class="intro-form" name="kennismaking" method="POST" data-netlify="true" netlify-honeypot="website" novalidate>
+            <input type="hidden" name="form-name" value="kennismaking">
+            <div class="field-row">
+              <div class="field">
+                <label for="km-naam">Name <span aria-hidden="true">*</span></label>
+                <input id="km-naam" name="naam" type="text" autocomplete="name" required maxlength="100" placeholder="Full name">
+              </div>
+              <div class="field">
+                <label for="km-organisatie">Organization <span aria-hidden="true">*</span></label>
+                <input id="km-organisatie" name="organisatie" type="text" autocomplete="organization" required maxlength="120" placeholder="Company or organization name">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="km-functie">Role / Title <span aria-hidden="true">*</span></label>
+                <input id="km-functie" name="functie" type="text" autocomplete="organization-title" required maxlength="100" placeholder="e.g. Managing Director, Development Manager">
+              </div>
+              <div class="field">
+                <label for="km-discipline">Discipline <span aria-hidden="true">*</span></label>
+                <select id="km-discipline" name="discipline" required>
+                  <option value="">Select a discipline</option>
+                  ${introDisciplineOptionsEn}
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="km-email">Email address <span aria-hidden="true">*</span></label>
+                <input id="km-email" name="email" type="email" autocomplete="email" required maxlength="150" placeholder="name@organization.com">
+              </div>
+              <div class="field">
+                <label for="km-telefoon">Phone number</label>
+                <input id="km-telefoon" name="telefoon" type="tel" autocomplete="tel" maxlength="30" placeholder="+31 6 12345678 (optional)">
+              </div>
+            </div>
+            <fieldset class="choice-group">
+              <legend>How would you like to connect? <span aria-hidden="true">*</span></legend>
+              <label class="choice-item">
+                <input type="radio" name="type" value="Join an event as a guest" checked>
+                <span>Attend a gathering once as a guest</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="type" value="A question for the board about / for VNV">
+                <span>A question for the board about / for VNV</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="type" value="Question about membership">
+                <span>Receive more information about membership</span>
+              </label>
+            </fieldset>
+            <div class="field">
+              <label for="km-bericht">Short introduction or question <span aria-hidden="true">*</span></label>
+              <textarea id="km-bericht" name="bericht" rows="4" required maxlength="1500" placeholder="Tell us briefly who you are, what you do in the Veluwe, and how we can help."></textarea>
+            </div>
+            <div class="hp-field" aria-hidden="true">
+              <label for="km-website">Website</label>
+              <input id="km-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <p id="kennismaking-status" class="form-status" role="alert" hidden></p>
+            <div class="form-actions">
+              <button type="submit" id="kennismaking-submit" class="button primary">Send message</button>
+              <p class="form-note">Your details are used solely to contact you regarding your inquiry with VNV. Read our <button type="button" class="inline-trigger" data-modal-open="disclaimer-modal">privacy &amp; disclaimer</button>.</p>
+            </div>
+          </form>
+          <div id="kennismaking-bevestiging" class="form-confirmation" hidden aria-live="polite">
+            <p class="eyebrow">REQUEST RECEIVED</p>
+            <h3>Thank you for your message</h3>
+            <p id="bevestiging-tekst"></p>
+            <dl class="confirm-summary">
+              <div><dt>Name</dt><dd id="bevestiging-naam"></dd></div>
+              <div><dt>Organization</dt><dd id="bevestiging-organisatie"></dd></div>
+              <div><dt>Preference</dt><dd id="bevestiging-type"></dd></div>
+            </dl>
+            <button type="button" id="kennismaking-opnieuw" class="button outline">Send another message</button>
+          </div>
+        </article>
+        <div class="contact-side">
+          <article class="policy glass" id="lid-worden">
+            <p class="eyebrow">MEMBERSHIP</p>
+            <h2>Apply directly to VNV</h2>
+            <p>Active in real estate in the Veluwe and ready to apply for membership? Submit your application via the official VNV registration form.</p>
+            ${btn('Open registration form', joinUrl)}
+          </article>
+          <article class="policy glass">
+            <p class="eyebrow">WHAT TO EXPECT</p>
+            <h2>How introductions work</h2>
+            <ul class="expect-list">
+              <li>At least four gatherings per year at companies and project sites across the Northwest Veluwe.</li>
+              <li>Designed for real estate professionals at executive, policy, or organizational level.</li>
+              <li>The board or admissions committee will get in touch with you personally.</li>
+            </ul>
+            ${btn('View calendar', '/en/activiteiten.html', 'outline')}
+          </article>
+        </div>
+      </div>
+    </section>`,
+  'en'
+);
+
 const lastmod = new Date().toISOString().slice(0, 10);
 const sitemapPages = [
   ['/', '1.0'],
@@ -737,6 +1216,11 @@ const sitemapPages = [
   ['/activiteiten.html', '0.9'],
   ['/deelnemers.html', '0.9'],
   ['/contact.html', '0.8'],
+  ['/en/', '0.9'],
+  ['/en/over-vnv.html', '0.8'],
+  ['/en/activiteiten.html', '0.8'],
+  ['/en/deelnemers.html', '0.8'],
+  ['/en/contact.html', '0.7'],
 ];
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -758,4 +1242,4 @@ writeFileSync(
   'utf-8'
 );
 
-console.log('Built 5 pages, sitemap.xml and robots.txt into dist/');
+console.log('Built 10 pages (NL + EN), sitemap.xml and robots.txt into dist/');
