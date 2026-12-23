@@ -311,7 +311,10 @@ page(
           <p>Het bestuur van de vereniging wordt ondersteund door een ballotagecommissie bij het toelaten van nieuwe leden. Deze commissie beoordeelt de aanvragen en adviseert het bestuur op basis van vastgestelde criteria, om zo de samenhang, cultuur en kwaliteit binnen onze vereniging te waarborgen.</p>
           <div class="actions">${btn('Lid worden', 'contact.html#lid-worden', 'light')}${btn('Kom eerst kennismaken', 'contact.html#kennismaken', 'ghost')}</div>
         </div>
-        <div class="photo membership-photo">${img('/assets/aistudio/Gemini_Generated_Image_02e006a7_4e79a76d.png', 'Embleem van Vastgoed Netwerk Veluwe')}</div>
+        <div class="membership-media">
+          <div class="photo membership-photo">${img('/assets/aistudio/Gemini_Generated_Image_02e006a7_4e79a76d.png', 'Embleem van Vastgoed Netwerk Veluwe')}</div>
+          <figure class="photo membership-moment">${img('/assets/aistudio/Scherm_afbeelding_2026-12-23_om_13.43.20_7df029fc.png', 'Ondertekening oprichting Vereniging Vastgoed Netwerk Veluwe door het bestuur')}</figure>
+        </div>
       </div>
     </section>`
 );
@@ -356,6 +359,49 @@ const disciplines = [
   'Juridische dienstverlening',
 ];
 
+const memberLogos = [
+  ['/assets/aistudio/ambas-kostendeskundige_1_orig_8ce1dd5a.jpeg', 'Ambas Kostendeskundige'],
+  ['/assets/aistudio/base-value_1_orig_08e1544f.png', 'BaseValue'],
+  ['/assets/aistudio/bemog_1_orig_8edb0ff2.png', 'Bemog Projekt Ontwikkeling'],
+  ['/assets/aistudio/brandt-bedrijfsmakelaars-logo-1_1_orig_ae666641.png', 'Brandt Bedrijfsmakelaars'],
+  ['/assets/aistudio/craeft-logo_1_orig_f9cfce2f.png', 'Craeft'],
+  ['/assets/aistudio/de-boer-makelaardij_1_orig_3ff7578f.jpeg', 'De Boer Makelaardij'],
+  ['/assets/aistudio/logo-de-bunte_1_orig_58e0e0fe.png', 'De Bunte Vastgoed'],
+  ['/assets/aistudio/delta-wonen_1_orig_97598b37.png', 'deltaWonen'],
+  ['/assets/aistudio/duravermeer-logo_a66a1010.png', 'Dura Vermeer'],
+  ['/assets/aistudio/heideborgh-ontwikkeling_1_orig_58afdf22.png', 'Heideborgh Vastgoed & Ontwikkeling'],
+  ['/assets/aistudio/heijligers-ontwikkeling_1_orig_88f05ef0.jpg', 'Heilijgers'],
+  ['/assets/aistudio/ijssellandontwikkeling_1_orig_2dd69bd5.png', 'IJsselland Ontwikkeling'],
+  ['/assets/aistudio/immer-ontwikkeling_1_orig_f763e734.jpeg', 'Immer Ontwikkeling'],
+  ['/assets/aistudio/kok-heijkamp_1_orig_af42da6b.jpeg', 'Kok & Heijkamp Makelaars'],
+  ['/assets/aistudio/loostad_4fa3f2b0.jpeg', 'Loostad Vastgoedontwikkeling'],
+  ['/assets/aistudio/makelaarschap-orij_1_orig_58fd9c2a.png', 'Makelaarschap Orij'],
+  ['/assets/aistudio/mateboer-ontwikkeling_1_orig_ee4ce1d3.png', 'Mateboer Projectontwikkeling'],
+  ['/assets/aistudio/mnm-makelaars_1_orig_ade7d5eb.png', 'Midden Nederland Makelaars'],
+  ['/assets/aistudio/nom-nunspeet_1_orig_59fe3833.png', 'N.O.M. BV Nunspeet'],
+  ['/assets/aistudio/omnia-wonen_1_orig_538d3b2d.png', 'Omnia Wonen'],
+  ['/assets/aistudio/pleiter-makelaars_1_orig_db27ed2f.jpeg', 'Pleiter Makelaars & Taxateurs'],
+  ['/assets/aistudio/randmeer-makelaars_1_orig_8f83f981.jpg', 'Randmeer Makelaars'],
+  ['/assets/aistudio/salverda-bouw_1_orig_08aaab8c.png', 'Salverda Bouw'],
+  ['/assets/aistudio/uwoon_1_orig_7f50cde3.png', 'Uwoon'],
+  ['/assets/aistudio/vanbokhorst-logo-zwart-uitsparing_orig_9e55a549.png', 'Van Bokhorst Architecten + Ingenieurs'],
+  ['/assets/aistudio/logo-vandekolk-10-344x143_1_orig_faf2c573.png', 'Van de Kolk'],
+  ['/assets/aistudio/van-wijnen_1_orig_d6242a62.png', 'Van Wijnen', 'logo-zoom'],
+  ['/assets/aistudio/logo-vestaalvastgoed-web_1_orig_65b9a380.jpg', 'Vestaal Vastgoed'],
+  ['/assets/aistudio/vinke-architecten_1_orig_64aad21f.jpg', 'Vinke Architecten'],
+  ['/assets/aistudio/logo_VOVON_development_zwart_groot_ccfb5153.png', 'VOVON Development'],
+];
+
+function renderLogoGroup(hidden = false) {
+  const items = memberLogos
+    .map(([src, name, extraClass]) => {
+      const cls = extraClass ? ` class="${escapeHtml(extraClass)}"` : '';
+      return `<div class="logo-tile" title="${escapeHtml(name)}"><img src="${escapeHtml(src)}" alt="${hidden ? '' : escapeHtml(name)}"${cls} loading="lazy" decoding="async" /></div>`;
+    })
+    .join('');
+  return `<div class="logo-group"${hidden ? ' aria-hidden="true"' : ''}>${items}</div>`;
+}
+
 page(
   'deelnemers.html',
   'Deelnemers',
@@ -398,6 +444,21 @@ page(
             <strong class="stat-value" data-count-from="2000" data-count-to="2024" data-count-duration="1250">2024</strong>
             <p class="stat-label">ACTIEF OP DE VELUWE</p>
           </div>
+        </div>
+      </div>
+    </section>
+    <section class="section logos-section" aria-label="Bedrijfspresentatie aangesloten bedrijven">
+      <div class="shell">
+        <div class="logos-head">
+          <p class="eyebrow">BEDRIJFSPRESENTATIE</p>
+          <h2>Aangesloten bedrijven</h2>
+          <p>Een selectie van de organisaties en vastgoedprofessionals die actief zijn binnen Vastgoed Netwerk Veluwe.</p>
+        </div>
+      </div>
+      <div class="logo-marquee" role="region" aria-label="Logo's van aangesloten bedrijven">
+        <div class="logo-track">
+          ${renderLogoGroup(false)}
+          ${renderLogoGroup(true)}
         </div>
       </div>
     </section>
